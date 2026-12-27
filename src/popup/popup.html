@@ -1,0 +1,293 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Medeolinx, LLC -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SDD Open Clipper</title>
+    <link rel="stylesheet" href="../ui/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body data-view="loading">
+    <header class="band" id="band">
+      <div class="art" id="art" aria-hidden="true"></div>
+      <div class="bar">
+        <a id="home" class="home" target="_blank" rel="noopener" title="Its source code, how to use it and help">
+          <img class="mark" src="../icons/icon48.png" alt="" width="26" height="26" />
+          <span class="name">SDD Open Clipper</span>
+        </a>
+        <nav class="tabs" id="tabs" role="tablist" aria-label="SDD Open Clipper">
+          <button role="tab" id="tab-save" aria-controls="save" aria-selected="true" type="button">Save</button>
+          <button role="tab" id="tab-lookup" aria-controls="lookup" aria-selected="false" type="button">Look up</button>
+          <button role="tab" id="tab-library" aria-controls="library" aria-selected="false" type="button">Library</button>
+        </nav>
+        <button id="more" class="more-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" title="More"><span class="sr">More</span></button>
+      </div>
+
+      <!-- Before anything is read -->
+      <div class="hero" id="hero-agree" hidden><h1 class="big" id="agree-big">Before you start</h1><p class="why" id="agree-why" hidden></p></div>
+      <!-- What the page is (Save) -->
+      <div class="hero" id="hero-save" hidden>
+        <div class="site"><img id="favicon" alt="" referrerpolicy="no-referrer" width="14" height="14" hidden /><span id="site"></span></div>
+        <button id="kind" class="kind" type="button" aria-haspopup="dialog" title="Change the type"><span id="kind-label"></span></button>
+        <div class="why"><span id="reason"></span><button id="id-chip" class="id-chip" type="button" hidden><span></span></button></div>
+      </div>
+      <!-- Where it went (after saving) -->
+      <div class="hero" id="hero-done" hidden>
+        <div class="tick" id="tick" aria-hidden="true"></div>
+        <div>
+          <h1 id="done-title" class="big" tabindex="-1"></h1>
+          <div id="save-status" class="why" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="hero" id="hero-lookup" hidden>
+        <div class="hero-row">
+          <h1 class="big">Look up</h1>
+          <button id="species" class="sync-state" type="button" aria-haspopup="dialog" title="Organism, and your NCBI key"><span id="species-name"></span></button>
+        </div>
+        <form id="look-form" class="search" role="search">
+          <input id="look" type="search" placeholder="Gene, drug, variant, trial, paper or topic" aria-label="Look up a gene, drug, variant, trial, paper or topic" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+          <button id="look-go" type="submit">Go</button>
+        </form>
+      </div>
+      <div class="hero" id="hero-library" hidden>
+        <div class="hero-row">
+          <h1 class="big">Your library</h1>
+          <button id="export" class="sync-state" type="button" aria-haspopup="dialog" title="Your library as a file: export it, or read a copy back in"><span>Export</span></button>
+        </div>
+        <div class="search"><input id="search" type="search" placeholder="Search what you've saved" aria-label="Search what you've saved" autocomplete="off" spellcheck="false" /></div>
+      </div>
+    </header>
+
+    <div id="more-menu" class="menu" role="menu" hidden>
+      <button role="menuitem" type="button" id="shortcuts">Keyboard shortcuts</button>
+      <button role="menuitem" type="button" id="how">How the Clipper works</button>
+      <a role="menuitem" id="help" target="_blank" rel="noopener">Help</a>
+      <a role="menuitem" id="source" target="_blank" rel="noopener">Source code and license</a>
+    </div>
+
+    <main id="main">
+      <!-- Once, before anything is read -->
+      <div id="agree" class="pane" hidden></div>
+
+      <!-- Save -->
+      <section id="save" class="pane" role="tabpanel" aria-labelledby="tab-save" hidden>
+        <div id="cannot" class="empty" hidden>
+          <h2>Nothing to save here</h2>
+          <p>This page can't be saved. Open a web page, then try again.</p>
+        </div>
+        <form id="save-form" autocomplete="off" hidden>
+          <!-- Skills for AI agents on the page: which ones to keep -->
+          <div id="picker" class="card picker" role="group" aria-labelledby="picker-title" hidden>
+            <div class="picker-top">
+              <strong id="picker-title"></strong>
+              <button id="pick-all" class="btn quiet small" type="button"></button>
+            </div>
+            <div class="find" id="pick-find-box" hidden><input id="pick-find" type="search" placeholder="Find a skill" aria-label="Find a skill" autocomplete="off" spellcheck="false" /></div>
+            <ul id="skills" class="skills"></ul>
+          </div>
+          <div class="card" id="card">
+            <div class="card-top">
+              <div class="card-words">
+                <label class="sr" for="title" id="title-name">Title</label>
+                <textarea id="title" name="title" rows="1" maxlength="500" spellcheck="false"></textarea>
+              </div>
+              <img id="cover" class="cover" alt="" referrerpolicy="no-referrer" hidden />
+            </div>
+            <p id="byline" class="byline" hidden></p>
+            <!-- An expert: who, of the people on the page -->
+            <div id="who-box" class="who" hidden>
+              <div class="label" id="who-label">People on this page</div>
+              <div id="people" class="chips" role="group" aria-labelledby="who-label"></div>
+            </div>
+            <div id="evidence-box" class="evidence" hidden>
+              <span id="evidence-icon"></span>
+              <div><div class="label">Kept as evidence</div><div class="t" id="evidence-title"></div><div class="m" id="evidence-meta"></div></div>
+            </div>
+            <div id="abstract-box" hidden>
+              <p id="abstract" class="abstract"></p>
+              <button id="abstract-more" class="more-link" type="button" aria-expanded="false" aria-controls="abstract" hidden>Show all</button>
+            </div>
+            <div id="figures" class="figures" hidden></div>
+            <!-- A skill: how much of it is kept -->
+            <p id="kept" class="kept" hidden><span id="kept-text"></span> <a id="kept-file" target="_blank" rel="noopener noreferrer" hidden>Open its SKILL.md</a></p>
+            <div id="quote-box" class="quote-box" hidden>
+              <blockquote id="quote"></blockquote>
+              <label class="switch"><input type="checkbox" id="use-quote" checked /><span>Save this passage</span></label>
+            </div>
+          </div>
+
+          <button id="more-skills" class="row skills-row" type="button" hidden>
+            <span class="row-icon" id="more-skills-icon"></span>
+            <span class="row-words"><span class="row-value" id="more-skills-title"></span><span class="row-label" id="more-skills-names"></span></span>
+          </button>
+
+          <div id="already" class="have" hidden>
+            <div class="have-words"><strong id="already-text"></strong><span id="already-hint"></span></div>
+          </div>
+          <label id="apart-row" class="switch apart" hidden><input type="checkbox" id="apart" /><span>This is a different person</span></label>
+
+          <button id="folder" class="row" type="button" aria-haspopup="dialog">
+            <span class="row-icon" id="folder-icon"></span>
+            <span class="row-words"><span class="row-label">Goes to</span><span class="row-value" id="folder-path"></span></span>
+            <span class="tag" id="folder-tag" hidden></span>
+          </button>
+          <label id="pin-row" class="switch pin" hidden><input type="checkbox" id="pin" /><span>Keep saving here, whatever the type</span></label>
+
+          <label class="row note" for="note">
+            <span class="row-icon" id="note-icon"></span>
+            <span class="sr">Note (optional)</span>
+            <textarea id="note" rows="1" maxlength="100" placeholder="Add a short note" aria-describedby="note-left"></textarea>
+            <span id="note-left" class="left" hidden></span>
+          </label>
+          <button id="pick-page" class="btn quiet small" type="button" hidden>Save the page itself instead</button>
+
+          <div class="dock">
+            <p id="save-error" class="notice bad" role="alert" hidden></p>
+            <button id="save-btn" class="btn solid wide" type="submit"><span id="save-label">Save</span></button>
+          </div>
+        </form>
+
+        <!-- Saved -->
+        <div id="done" hidden>
+          <div class="card thing" id="done-thing"></div>
+          <div class="pair">
+            <button id="see-library" class="btn solid" type="button">See your library</button>
+            <button id="undo" class="btn line" type="button">Undo</button>
+          </div>
+          <div id="tip" class="tip" hidden>
+            <span id="tip-icon"></span>
+            <p><strong>Keep it one click away.</strong> Press the puzzle piece in the toolbar, then <span id="tip-pin">the pin</span> beside SDD Open Clipper.</p>
+            <button id="tip-close" type="button" class="icon-btn" title="Got it"><span class="sr">Got it</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Look up: the public databases' answer -->
+      <section id="lookup" class="pane" role="tabpanel" aria-labelledby="tab-lookup" hidden>
+        <p id="look-status" class="sr" role="status"></p>
+        <div id="look-body"></div>
+      </section>
+
+      <!-- Library: one list -->
+      <section id="library" class="pane" role="tabpanel" aria-labelledby="tab-library" hidden>
+        <div id="list-bar" class="list-bar">
+          <div class="segmented" role="radiogroup" aria-label="List by">
+            <button type="button" role="radio" data-by="time" aria-checked="true">Time</button>
+            <button type="button" role="radio" data-by="type" aria-checked="false">Type</button>
+            <button type="button" role="radio" data-by="title" aria-checked="false">Title</button>
+          </div>
+        </div>
+        <p id="results-title" class="group-head" role="status" hidden></p>
+        <div id="list"></div>
+        <div id="list-empty" class="empty" hidden>
+          <h2>Your first clip starts it</h2>
+          <p>Save a paper, a trial, an expert or any page. It shows up here, already sorted.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a id="credit" target="_blank" rel="noopener"></a><a id="privacy" target="_blank" rel="noopener">Privacy</a>
+    </footer>
+
+    <div id="snack" class="snack" role="status" hidden><span id="snack-text"></span><button id="snack-undo" type="button">Undo</button></div>
+
+    <!-- Choosing the type -->
+    <dialog id="kind-sheet" class="sheet" aria-labelledby="kind-sheet-title">
+      <div class="sheet-top">
+        <h2 id="kind-sheet-title">What is it?</h2>
+        <button type="button" class="icon-btn" data-close title="Close"><span class="sr">Close</span></button>
+      </div>
+      <div class="find"><input id="kind-find" type="search" placeholder="Find a type" aria-label="Find a type" autocomplete="off" spellcheck="false" /></div>
+      <div id="kinds" class="sheet-body"></div>
+    </dialog>
+
+    <!-- Choosing the folder -->
+    <dialog id="folder-sheet" class="sheet" aria-labelledby="folder-sheet-title">
+      <div class="sheet-top">
+        <h2 id="folder-sheet-title"></h2>
+        <button type="button" class="icon-btn" data-close title="Close"><span class="sr">Close</span></button>
+      </div>
+      <div class="find" id="folder-find-box"><input id="folder-find" type="search" placeholder="Find a folder or collection" aria-label="Find a folder or collection" autocomplete="off" spellcheck="false" /></div>
+      <div id="places" class="sheet-body"></div>
+      <div class="sheet-foot"><button id="new-here" type="button" class="btn line wide">New collection</button></div>
+    </dialog>
+
+    <!-- A new folder or collection -->
+    <dialog id="new-sheet" class="sheet" aria-labelledby="new-sheet-title">
+      <div class="sheet-top">
+        <h2 id="new-sheet-title">New collection</h2>
+        <button type="button" class="icon-btn" data-close title="Close"><span class="sr">Close</span></button>
+      </div>
+      <form id="new-form" class="sheet-form" autocomplete="off">
+        <label class="field"><span>Name</span><input id="new-name" maxlength="120" placeholder="For example, KRAS inhibitors" required /></label>
+        <label class="field"><span>In folder</span><select id="new-parent"></select></label>
+        <button id="new-go" type="submit" class="btn solid wide">Use this collection</button>
+      </form>
+    </dialog>
+
+    <!-- An item: all that's kept about it, and what to do with it -->
+    <dialog id="item-sheet" class="sheet" aria-labelledby="item-sheet-title">
+      <div class="sheet-top">
+        <h2 id="item-sheet-title"></h2>
+        <button type="button" class="icon-btn" data-close title="Close"><span class="sr">Close</span></button>
+      </div>
+      <div class="sheet-body">
+        <div id="item-about" class="about"></div>
+        <label class="row note" for="item-note">
+          <span class="row-icon" id="item-note-icon"></span>
+          <span class="sr">Note</span>
+          <textarea id="item-note" rows="1" maxlength="100" placeholder="Add a short note"></textarea>
+          <span id="item-note-left" class="left" hidden></span>
+        </label>
+        <div class="acts">
+          <a id="item-open" target="_blank" rel="noopener noreferrer"><span>Open page</span></a>
+          <button type="button" id="item-copy"><span>Copy link</span></button>
+          <button type="button" id="item-move"><span>Move</span></button>
+          <button type="button" id="item-remove" class="danger"><span>Remove</span></button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Look up: the organism, and the person's own NCBI key -->
+    <dialog id="look-sheet" class="sheet" aria-labelledby="look-sheet-title">
+      <div class="sheet-top">
+        <h2 id="look-sheet-title">Look up settings</h2>
+        <button type="button" class="icon-btn" data-close title="Close"><span class="sr">Close</span></button>
+      </div>
+      <form id="look-settings" class="sheet-form" autocomplete="off">
+        <label class="field"><span>Genes and proteins of</span><select id="look-species"></select></label>
+        <div class="field">
+          <label for="ncbi-key"><span>Your NCBI API key (optional)</span></label>
+          <input id="ncbi-key" type="password" autocomplete="off" spellcheck="false" aria-describedby="ncbi-about ncbi-wrong" />
+          <p id="ncbi-wrong" class="notice bad" role="alert" hidden>That doesn't look like an NCBI key. Copy it again from your NCBI account.</p>
+          <p id="ncbi-about" class="fine">With it, NCBI answers faster. It stays in this browser and goes only to NCBI. Make one in <a href="https://account.ncbi.nlm.nih.gov/settings/" target="_blank" rel="noopener noreferrer">your NCBI account</a>, under API Key Management.</p>
+          <button id="ncbi-forget" type="button" class="btn quiet small danger" hidden>Remove my key</button>
+        </div>
+        <button type="submit" class="btn solid wide">Done</button>
+      </form>
+    </dialog>
+
+    <!-- The whole library as a file -->
+    <dialog id="export-sheet" class="sheet" aria-labelledby="export-title">
+      <div class="sheet-top">
+        <h2 id="export-title">Your library as a file</h2>
+        <button type="button" class="icon-btn" data-close title="Close"><span class="sr">Close</span></button>
+      </div>
+      <div class="sheet-body">
+        <div id="export-part">
+          <p id="export-text" class="sheet-text"></p>
+          <div id="formats"></div>
+        </div>
+        <div id="import-part">
+          <p class="sheet-text">What's in the file joins what's here, in its own folders. Nothing you have is changed or saved twice.</p>
+        </div>
+        <input id="import-file" type="file" accept=".json,application/json" hidden />
+      </div>
+    </dialog>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

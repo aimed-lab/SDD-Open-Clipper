@@ -1,0 +1,18 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Keys, packages and settings stay on your computer.
+*.pem
+*.crx
+.env
+.env.*
+
+# SDD's own part (signing in and syncing with an SDD account) is not in this repository.
+# These names are here so that it can't be added by accident.
+/sdd/
+/src/sdd/
+src/lib/config.js
+src/lib/auth.js
+src/lib/api.js

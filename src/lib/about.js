@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Medeolinx, LLC
+// SPDX-License-Identifier: Apache-2.0
+// @ts-check
+// What this build calls itself, and who it says it is. A build of your own changes everything here, and the
+// name, the icon and the description in the manifest: the name "SDD Open Clipper" isn't part of the license
+// (README.md).
+
+export const NAME = "SDD Open Clipper";
+
+const REPO = "https://github.com/aimed-lab/sdd-open-clipper";
+
+/** The Clippers share one page for help and support. The few things on it that are only for the official one: docs/HELP.md. */
+const SITE = "https://clipper.smartdrugdiscovery.org/";
+
+export const LINKS = Object.freeze({
+  site: SITE,
+  help: `${SITE}support`,
+  source: REPO,
+  privacy: `${REPO}/blob/main/PRIVACY.md`,
+  issues: `${REPO}/issues`,
+});
+
+/** Whose it is, in one line. */
+export const CREDIT = Object.freeze({ text: "© 2026 Medeolinx, LLC", url: "https://www.smartdrugdiscovery.org" });
+
+/**
+ * Who is asking, for NCBI: it wants every program to say its name and an address it can write to before it blocks
+ * one that misbehaves (https://www.ncbi.nlm.nih.gov/books/NBK25497/). The same for everyone who uses this build,
+ * and never the person's own. Put your own in a build that you give to others.
+ */
+export const WHO = Object.freeze({ tool: "sdd_open_clipper", email: "smartdrugdiscovery@gmail.com" });

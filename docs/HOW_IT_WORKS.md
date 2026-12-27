@@ -1,0 +1,85 @@
+# How it works
+
+A Manifest V3 extension in plain JavaScript modules. There is no framework and no bundler: `npm run build`
+copies `src/` to `dist/unpacked/` and packs it. Types are in JSDoc comments and checked by TypeScript.
+
+## From a page to the library
+
+1. The person presses the button, a shortcut or the right-click menu. Only then does the browser let the
+   extension into that one tab (`activeTab`).
+2. `lib/capture.js` runs `lib/extract.js` in the page, once. It returns what the page says about itself: its
+   meta tags, structured data, headings, the highlighted words.
+3. `lib/detect.js` works out what it is from the address and those facts, and finds its identifiers. It is all
+   plain functions, with no browser in them, and most of the tests are about it.
+4. `lib/people.js` finds the people on it, and `lib/skills.js` the skills for AI agents.
+5. The popup (`popup/popup.js`) shows it. The person may change the type, the title, the folder.
+6. `lib/filing.js` finds the folder for its type and whether the same thing is there already, and
+   `lib/item.js` makes the item. Its name (`ref`) comes from its best identifier, such as
+   `doi:10.1038/s41586-020-2012-7`, or from its address when it has none.
+7. `background.js` writes it to the browser's storage, and is the only one that does.
+
+## The library
+
+The library is a list of entries in `chrome.storage.local`, oldest first (`lib/queue.js`). Each is one of two:
+
+* `folder.create`: a folder, or a collection in a folder. There are no deeper levels.
+* `item.add`: a saved thing, with its `kind`, `ref`, `title`, `summary`, `note`, `url` and `data`.
+
+`lib/library.js` turns the list into folders and items for the popup. Moving an item or changing its note
+changes its entry in place. `lib/export.js` turns the list into RIS, CSV or JSON, and
+`lib/import.js` reads the JSON back in. A file can come from anyone, so each value in it is checked and cut as if it were
+being saved then, and only `https` addresses are kept.
+
+Every entry has a key of its own and says one whole change, so a version that syncs a library somewhere can send
+them in order and know which ones arrived.
+
+## Looking up
+
+`lib/lookup.js` first works out what was typed: an identifier, a variant such as `BRAF V600E`, a gene, or words.
+Then it asks the databases that can answer, and gives each part of the answer to the popup as it comes. The
+addresses are in `SOURCES`, and the manifest's `connect-src` holds the same list, so the browser refuses any
+other. A test compares the two.
+
+NCBI allows three requests a second, or ten with a person's own key, and `asker()` keeps to that. NCBI also
+asks every program for a name and an address to write to: they are in `lib/about.js`. **Change them in a
+version of your own.** Otherwise a mistake in yours could get everyone's blocked.
+
+A gene, a protein, a drug or a disease is found by any of its names, and only when a name is the same but for case,
+spaces and dashes. Genes' names come from NCBI Gene (and UniProt), drugs' from ChEMBL, and diseases' from MeSH and
+MedGen at NCBI. MedGen knows short names such as `ALS`, and gives the MeSH term that ChEMBL lists drugs under.
+
+ChEMBL is asked in two ways. The search index behind its own website answers in about a second, but isn't documented
+and may change. Its documented service can take half a minute or give up. So the index is asked first, and the
+service when the index fails. When neither answers, the popup says so.
+
+## To add
+
+* **A kind of thing:** a line in `TYPES` (`lib/types.js`), a shape in `ui/icons.js`, a colour in `ui/look.js`,
+  and how to know it in `inferKind()` (`lib/detect.js`).
+* **An identifier:** a pattern in `collectIds()`, a label in `ID_LABELS`, and its place in `idRef()`, all in
+  `lib/detect.js`.
+* **An organism:** a line in `SPECIES` (`lib/lookup.js`).
+* **An export format:** a line in `FORMATS` and a function in `lib/export.js`.
+* **A database:** see [CONTRIBUTING.md](../CONTRIBUTING.md) first, since people are promised which ones are asked.
+
+## Permissions
+
+| Permission | Why |
+| --- | --- |
+| `activeTab` | Read the page the person uses the extension on, only after they ask. |
+| `scripting` | Run the one-time reader in that page, and show the "Saved" note with Undo. |
+| `contextMenus` | "Look up", "Save page", "Save link", "Save highlighted text" and "Quick save". |
+| `storage`, `unlimitedStorage` | Keep the library, which can pass the usual 10 MB. |
+| `alarms` | Forget the last look-up answer after half an hour. |
+
+There are no host permissions, so it can't read a site by itself.
+
+## Tests
+
+`npm test` runs the unit tests without a browser. `npm run try` builds the extension and goes through it in a
+real one, with sample answers from `scripts/databases.mjs`: no test asks the real databases.
+
+## The official SDD Clipper
+
+SDD's own Clipper can also sign in to an SDD account and sync the library with it. That part isn't here, and nothing here
+needs it.

@@ -1,0 +1,29 @@
+{
+  "name": "sdd-open-clipper",
+  "version": "0.5.1",
+  "private": true,
+  "description": "SDD Open Clipper: a browser extension for biomedical research. It looks things up in public databases and saves what you find.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aimed-lab/sdd-open-clipper.git"
+  },
+  "homepage": "https://github.com/aimed-lab/sdd-open-clipper#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p .",
+    "build": "node scripts/build.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "try": "node scripts/try.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,114 @@
+/* SPDX-FileCopyrightText: 2026 Medeolinx, LLC */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* What the popup and the welcome page share: paper, ink and lines, the
+   Geist typeface (kept in the extension: nothing is loaded from the web), and the
+   colour of a type or a folder, which ui/look.js puts on an element as .hue. */
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+:root {
+  --paper: #fbfaf7;
+  --surface: #ffffff;
+  --ink: #191c1e;
+  --muted: #5c6166;
+  --line: #e7e4dc;
+  --field: #8d8a82;
+  --hover: #f4f2ec;
+  --accent: #1a5632;
+  --solid: #1a5632;
+  --soft: #e3efe6;
+  --tint: #1a5632;
+  --danger: #a4262c;
+  --danger-soft: #fbeaea;
+  --warn: #7a4f00;
+  --warn-soft: #fdf3dc;
+  --join: #e3efe6;
+  --join-ink: #14351f;
+  --chosen: #ffffff;
+  --lift: 0 1px 2px rgb(25 28 30 / 0.05), 0 6px 20px rgb(25 28 30 / 0.07);
+  --font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+.hue { --soft: var(--soft-l); --tint: var(--tint-l); }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141615;
+    --surface: #1e2221;
+    --ink: #eceef0;
+    --muted: #a5abb1;
+    --line: #2f3432;
+    --field: #7d837e;
+    --hover: #282d2b;
+    --accent: #7cc49a;
+    --soft: #1d3326;
+    --tint: #8fd3a8;
+    --danger: #ff9a9e;
+    --danger-soft: #3a1f21;
+    --warn: #f0c36b;
+    --warn-soft: #3a3020;
+    --join: #1b3224;
+    --join-ink: #dcefe2;
+    --chosen: #46504c;
+    --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+    color-scheme: dark;
+  }
+  .hue { --soft: var(--soft-d); --tint: var(--tint-d); }
+}
+* { box-sizing: border-box; min-width: 0; }
+/* Chrome gives extension pages body { font-size: 75% } of its own: set the body's font here. */
+html, body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+h1, h2, p, ul, blockquote { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+svg { display: block; flex: none; }
+:focus-visible { outline: 2px solid var(--tint, var(--accent)); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; font-weight: 600; text-decoration: none; background: none; transition: filter 0.15s, background 0.15s, transform 0.08s; }
+.btn:active { transform: scale(0.985); }
+.btn:disabled { cursor: default; transform: none; }
+.btn.wide { width: 100%; }
+.btn.solid { background: var(--solid, #1a5632); color: #fff; }
+.btn.solid:hover:not(:disabled) { filter: brightness(1.12); }
+.btn.line { border: 1px solid var(--line); background: var(--surface); }
+.btn.line:hover { background: var(--hover); }
+.btn.quiet { color: var(--accent); }
+.btn.quiet:hover { background: var(--hover); }
+.btn.small { min-height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13px; gap: 5px; }
+.btn.danger, .danger { color: var(--danger); }
+
+/* A type's icon on its own colour: the same tile in the popup, the lists and the welcome page. */
+.tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--soft); color: var(--tint); }
+.tile.solid { background: var(--solid); color: #fff; }
+
+.group-head { margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+/* A small heading with something to press beside it. */
+.promo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+
+/* What the person agrees to before the first clip. */
+.agree { display: grid; gap: 14px; margin: 0; }
+.agree h2 { font-size: 20px; line-height: 1.3; font-weight: 650; letter-spacing: -0.02em; }
+.agree-new { text-wrap: pretty; }
+.agree ul { display: grid; gap: 13px; }
+.agree li { display: flex; align-items: flex-start; gap: 12px; }
+.agree li p { line-height: 1.45; }
+.agree strong { display: block; font-weight: 650; letter-spacing: -0.01em; }
+.agree li span:not(.tile) { color: var(--muted); text-wrap: pretty; }
+.agree .btn { min-height: 48px; font-size: 15px; border-radius: 14px; }
+.agree .fine { text-align: center; }
+.agree .fine a { white-space: nowrap; }
+
+.notice { padding: 9px 12px; border-radius: 10px; font-size: 13px; background: var(--warn-soft); color: var(--warn); }
+.notice.bad { background: var(--danger-soft); color: var(--danger); }
+.fine { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}

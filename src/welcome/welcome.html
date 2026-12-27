@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Medeolinx, LLC -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome to SDD Open Clipper</title>
+    <link rel="icon" href="../icons/icon32.png" />
+    <link rel="stylesheet" href="../ui/base.css" />
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <div class="brand"><img src="../icons/icon48.png" alt="" width="30" height="30" /><span>SDD Open Clipper</span></div>
+        <div class="hero">
+          <div class="words">
+            <h1>Look&nbsp;it&nbsp;up. Save&nbsp;it. Find&nbsp;it&nbsp;again.</h1>
+            <p class="lead">Type a gene, a drug or a topic and see what the public databases say. Or press once on a paper, a trial, a patent or a person's page: the Clipper reads its details and puts it in the right folder of your library.</p>
+            <div id="agree" hidden></div>
+            <p id="ready" class="member" hidden><span id="ready-tick" class="ok"></span><span>You’re set. Your library stays in this browser, with no account.</span></p>
+          </div>
+          <div class="board" aria-hidden="true" id="board"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <ol class="steps">
+        <li id="step-pin">
+          <div class="picture"><div class="toolbar"><span class="address"></span><span id="pic-puzzle" class="spot"></span><img src="../icons/icon32.png" alt="" width="22" height="22" /><span id="pic-pin" class="spot"></span></div></div>
+          <h2>Pin it</h2>
+          <p id="pin-text"></p>
+        </li>
+        <li>
+          <div class="picture"><div id="keys" class="keys"></div></div>
+          <h2>Press it on any page</h2>
+          <p id="press-text">Or right-click a page, a link or a highlighted passage.</p>
+        </li>
+        <li>
+          <div class="picture"><div class="toolbar"><span id="pic-look" class="spot"></span><b class="typed">TREM2</b><span class="go">Go</span></div></div>
+          <h2>Look anything up</h2>
+          <p>A gene, protein, drug, variant, trial, paper or topic. Or highlight it on a page, right-click, and choose Look up.</p>
+        </li>
+        <li>
+          <div class="picture"><div class="lines" id="pic-lines"></div></div>
+          <h2>Find it again</h2>
+          <p>Everything you save is one list, by time, type or title. Export it for your reference manager or a spreadsheet, or keep a copy of it all.</p>
+        </li>
+      </ol>
+
+      <section aria-labelledby="kinds-title">
+        <h2 id="kinds-title" class="section-title">What it knows, and where each goes</h2>
+        <div id="kinds" class="kinds"></div>
+      </section>
+
+      <p class="promise"><span id="promise-icon"></span><span>It reads a page only when you ask it to. What you save stays in this browser, and what you look up goes only to the public databases it asks. No browsing history and no analytics. <a id="privacy" target="_blank" rel="noopener">Privacy</a> · <a id="help" target="_blank" rel="noopener">Help</a></span></p>
+
+    </main>
+
+    <footer class="wrap foot"><a id="credit" target="_blank" rel="noopener"></a></footer>
+    <script type="module" src="welcome.js"></script>
+  </body>
+</html>
