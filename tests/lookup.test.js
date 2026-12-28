@@ -97,6 +97,41 @@ describe("a gene, by any of its names", () => {
     const { parts } = await answer("p38", [["esearch db=gene", found(["5594", "1432"])], ["esummary db=gene", said({ 5594: gene("5594", "MAPK1", "ERK2"), 1432: gene("1432", "MAPK14", "p38 MAP kinase|p38alpha|MAP kinase p38 alpha") })]]);
     expect(parts.best.items[0]).toMatchObject({ title: "MAPK14", also: ["MAPK1"] });
   });
+  const human = { scientificname: "Homo sapiens", commonname: "human", taxid: 9606 };
+  const PTGS1 = { uid: "5742", name: "PTGS1", nomenclaturesymbol: "PTGS1", nomenclaturename: "prostaglandin-endoperoxide synthase 1", otheraliases: "COX1, PCOX1", genomicinfo: [{ chrloc: "9" }], organism: human };
+  const MTCO1 = { uid: "4512", name: "COX1", description: "cytochrome c oxidase subunit I", nomenclaturesymbol: "MT-CO1", nomenclaturename: "mitochondrially encoded cytochrome c oxidase I", otheraliases: "COI, MTCO1", genomicinfo: [{ chrloc: "MT" }], organism: human };
+  const proteinOf = (/** @type {string} */ primaryAccession, /** @type {string} */ symbol, /** @type {string[]} */ genes) => ({ ...PROTEIN, primaryAccession, genes: [{ geneName: { value: symbol } }], uniProtKBCrossReferences: genes.map((id) => ({ database: "GeneID", id })) });
+  it("takes the protein by the gene's number, never by a name two genes share", async () => {
+    // UniProt answers each question about its own gene, and COX1 by name with PTGS1's.
+    const uniprot = (/** @type {URL} */ u) => {
+      const asked = u.searchParams.get("query") ?? "";
+      return { results: /geneid-5742\b/.test(asked) ? [proteinOf("P23219", "PTGS1", ["5742"])] : /geneid-4512\b/.test(asked) ? [proteinOf("P00395", "MT-CO1", ["4512"])] : /geneid-/.test(asked) ? [] : [proteinOf("P23219", "PTGS1", ["5742"])] };
+    };
+    const genes = (/** @type {any[]} */ ...all) => /** @type {[string, any][]} */ ([["esearch db=gene", found(all.map((g) => g.uid))], ["esummary db=gene", said(Object.fromEntries(all.map((g) => [g.uid, g])))], ["uniprot.org", uniprot]]);
+    const { parts } = await answer("COX-1", genes(MTCO1, PTGS1));
+    expect(parts.best.items[0]).toMatchObject({ title: "PTGS1", also: ["MT-CO1"], capture: { ids: { ncbigene: "5742", uniprot: "P23219" } } });
+    const other = (await answer("MT-CO1", genes(MTCO1))).parts.best.items[0];
+    expect(other).toMatchObject({ title: "MT-CO1", capture: { ids: { ncbigene: "4512", uniprot: "P00395" } } });
+    // No protein by its number: the gene alone, and no drugs of another.
+    const alone = await answer("COX1", genes({ ...MTCO1, uid: "1", nomenclaturesymbol: "" }));
+    expect(alone.parts.best.items[0].capture.ids).toEqual({ ncbigene: "1" });
+    expect(alone.parts.drugs).toBeUndefined();
+  });
+  it("asks for the person's organism alone, and leaves out a trait that isn't a gene", async () => {
+    const trait = { uid: "260431", name: "COPD", description: "Pulmonary disease, chronic obstructive, severe early-onset", nomenclaturesymbol: "", otheraliases: "", genomicinfo: [], maplocation: "2q", organism: human };
+    const { parts, asked } = await answer("COPD", [["esearch db=gene", found(["260431"])], ["esummary db=gene", said({ 260431: trait })], NOTHING]);
+    expect(parts.best.items).toEqual([]);
+    expect(asked.find((a) => a.url.searchParams.get("db") === "gene")?.url.searchParams.get("term")).toContain("txid9606[Organism:noexp]");
+  });
+  it("goes from a protein to its gene by number too, and says whose gene it is", async () => {
+    const calm = (/** @type {string} */ uid, /** @type {string} */ symbol) => ({ uid, name: symbol, nomenclaturesymbol: symbol, nomenclaturename: symbol, organism: human });
+    const P = "P0DP23";
+    const { parts } = await answer(P, [["uniprot.org", { results: [proteinOf(P, "CALM2", ["801", "805"])] }], ["esummary db=gene", said({ 801: calm("801", "CALM1"), 805: calm("805", "CALM2") })]]);
+    expect(parts.best.items[0]).toMatchObject({ title: "CALM2", capture: { ids: { ncbigene: "805", uniprot: P } } });
+    const cow = await answer("https://www.ncbi.nlm.nih.gov/gene/280685", [["esummary db=gene", said({ 280685: { uid: "280685", name: "F2", description: "coagulation factor II", organism: { scientificname: "Bos taurus", commonname: "cattle", taxid: 9913 } } })], ["uniprot.org", { results: [] }]]);
+    expect(cow.parts.best.items[0].facts).toEqual(["Cattle"]);
+    expect(cow.parts.best.items[0].links.map((l) => l.name)).toEqual(["NCBI Gene"]);
+  });
   it("holds up when a database fails: that part says so, the rest is there", async () => {
     const { parts } = await answer("PD-L1", ROUTES.map(([k, v]) => (k === "clinicaltrials.gov" ? [k, () => new Response("busy", { status: 503 })] : [k, v])));
     expect(parts.trials.state).toBe("failed");

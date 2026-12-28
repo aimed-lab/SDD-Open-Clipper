@@ -231,9 +231,13 @@ export function asker({ fetch: get = (u, i) => fetch(u, i), signal = null, key =
 const geneNames = (d) => ({
   symbol: line(d.nomenclaturesymbol) || line(d.name),
   full: line(d.nomenclaturename) || line(d.description),
-  aliases: line(d.otheraliases).split(/,\s*/).filter(Boolean),
+  // The name on the record counts too: MT-CO1's is COX1, which isn't among its aliases.
+  aliases: [...new Set([line(d.name), ...line(d.otheraliases).split(/,\s*/)])].filter((n) => n && n !== line(d.nomenclaturesymbol)),
   others: line(d.otherdesignations).split("|").filter(Boolean),
 });
+
+/** A record of a gene, and not of a trait that was once tied to a part of a chromosome (COPD, 2q). @param {any} d */
+const isGene = (d) => !!line(d.nomenclaturesymbol) || !d.genomicinfo || list(d.genomicinfo).length > 0;
 
 /**
  * The gene that goes by these words, in the person's organism, and any others that do too: "p38" is a
@@ -243,8 +247,10 @@ const geneNames = (d) => ({
 async function geneCalled(on, q, sp) {
   const want = plain(q);
   if (want.length < 2) return null;
-  const { ids } = await on.search("gene", `("${q}"[gene] OR "${q}"[Gene Full Name] OR "${q}"[Protein Full Name]) AND txid${SPECIES[sp][1]}[orgn] AND alive[prop]`, 8);
+  const { ids } = await on.search("gene", `("${q}"[gene] OR "${q}"[Gene Full Name] OR "${q}"[Protein Full Name]) AND txid${SPECIES[sp][1]}[Organism:noexp] AND alive[prop]`, 8);
+  // "noexp": this organism alone. Without it "human" takes in Neandertals.
   const found = (await on.about("gene", ids))
+    .filter(isGene)
     .map((d) => ({ d, ...geneNames(d) }))
     .map((g) => ({ ...g, how: plain(g.symbol) === want ? 0 : want.length > 2 && g.aliases.some((a) => plain(a) === want) ? 1 : want.length > 2 && [g.full, ...g.others].some((n) => plain(n) === want) ? 2 : 9 }))
     .filter((g) => g.how < 9)
@@ -264,13 +270,30 @@ const proteinOf = (p) => ({
   length: Number(p.sequence?.length) || 0,
   does: line(list(p.comments).find((c) => c.commentType === "FUNCTION")?.texts?.[0]?.value).replace(/\s*\((?:PubMed:\d+(?:,\s*)?)+\)/g, ""),
   structures: list(p.uniProtKBCrossReferences).filter((x) => x.database === "PDB").length,
+  geneIds: list(p.uniProtKBCrossReferences).filter((x) => x.database === "GeneID").map((x) => String(x.id)),
 });
 
-const UNIPROT_FIELDS = "accession,id,protein_name,gene_names,organism_name,organism_id,length,cc_function,xref_pdb";
+const UNIPROT_FIELDS = "accession,id,protein_name,gene_names,organism_name,organism_id,length,cc_function,xref_pdb,xref_geneid";
 /** @param {Asker} on @param {string} query */
 async function protein(on, query) {
   const r = await on.json(`${SOURCES.uniprot.at}/uniprotkb/search?query=${enc(query)}&fields=${UNIPROT_FIELDS}&format=json&size=1`);
   return r.results?.[0] ? proteinOf(r.results[0]) : null;
+}
+
+/**
+ * The protein a gene makes, by the gene's number at NCBI and never by name alone: COX1 is a name of two genes, and
+ * UniProt has both. Where genes share a number's protein, or one makes several, the one with the gene's own name.
+ * @param {Asker} on @param {string} id @param {string} symbol
+ */
+async function proteinFrom(on, id, symbol) {
+  const its = `xref:geneid-${id} AND reviewed:true`;
+  return (await protein(on, `${its} AND gene_exact:"${symbol.replace(/["\\]/g, " ")}"`)) ?? protein(on, its);
+}
+
+/** The gene that makes a protein, by the number UniProt gives. @param {Asker} on @param {NonNullable<Awaited<ReturnType<typeof protein>>>} p */
+async function geneOf(on, p) {
+  const all = (await on.about("gene", p.geneIds.slice(0, 20))).map((d) => ({ d, ...geneNames(d), how: 0, often: 0 }));
+  return all.find((g) => plain(g.symbol) === plain(p.gene)) ?? (all.length === 1 ? all[0] : null);
 }
 
 /** The protein that goes by this name at UniProt, for a name NCBI Gene doesn't have. @param {Asker} on @param {string} q @param {string} sp */
@@ -291,14 +314,14 @@ function proteinNames(p) {
   return [...each, ...list(d.cdAntigenNames), ...genes].map((n) => line(n?.value)).filter(Boolean);
 }
 
-/** @param {string} symbol @param {string} sp @param {{ id?: string, accession?: string }} ids */
+/** @param {string} symbol @param {string} sp  "" for an organism that isn't one of SPECIES @param {{ id?: string, accession?: string }} ids */
 function geneLinks(symbol, sp, { id, accession }) {
   const s = enc(symbol);
   return [
     id && { name: "NCBI Gene", url: `https://www.ncbi.nlm.nih.gov/gene/${id}` },
     accession && { name: "UniProt", url: `https://www.uniprot.org/uniprotkb/${accession}` },
     accession && { name: "AlphaFold", url: `https://alphafold.ebi.ac.uk/entry/${accession}` },
-    { name: "Ensembl", url: `https://www.ensembl.org/${SPECIES[sp][2]}/Gene/Summary?g=${s}` },
+    SPECIES[sp] && { name: "Ensembl", url: `https://www.ensembl.org/${SPECIES[sp][2]}/Gene/Summary?g=${s}` },
     sp === "human" && { name: "Protein Atlas", url: `https://www.proteinatlas.org/search/${s}` },
     sp === "human" && { name: "GTEx", url: `https://gtexportal.org/home/gene/${s}` },
     accession && { name: "BLAST", url: `https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&QUERY=${accession}` },
@@ -323,7 +346,7 @@ function geneFinding({ gene, also }, q, sp, p) {
     ...(also.length ? { also } : {}),
     names: otherNames([...gene.aliases, ...gene.others], [symbol, full, q]),
     text,
-    facts: [SPECIES[sp][0], d.maplocation || d.chromosome ? `Chromosome ${line(d.maplocation || d.chromosome)}` : "", p?.length ? count(p.length, "amino acid") : "", p?.structures ? count(p.structures, "3D structure") : ""].filter(Boolean),
+    facts: [SPECIES[sp]?.[0] ?? capital(line(d.organism?.commonname) || line(d.organism?.scientificname)), d.maplocation || d.chromosome ? `Chromosome ${line(d.maplocation || d.chromosome)}` : "", p?.length ? count(p.length, "amino acid") : "", p?.structures ? count(p.structures, "3D structure") : ""].filter(Boolean),
     url,
     source: "NCBI Gene",
     links: geneLinks(symbol, sp, { id, accession: p?.accession }),
@@ -825,7 +848,7 @@ export async function lookUp(asked, { on, species = "human", tell }) {
 
   /** The gene with what UniProt adds. @param {NonNullable<Awaited<ReturnType<typeof geneCalled>>>} hit @param {string} s */
   const whole = async (hit, s) => {
-    const p = await protein(on, `gene_exact:${hit.gene.symbol} AND organism_id:${SPECIES[s][1]} AND reviewed:true`).catch(() => null);
+    const p = await proteinFrom(on, String(hit.gene.d.uid), hit.gene.symbol).catch(() => null);
     return { finding: geneFinding(hit, q, s, p), about: p ? { symbol: hit.gene.symbol, accession: p.accession } : null };
   };
   /** NCBI's gene by its number, for an answer that needs no name matched. @param {string} id @param {string} s */
@@ -886,12 +909,12 @@ export async function lookUp(asked, { on, species = "human", tell }) {
         if (!p) return only(null);
         about = { symbol: p.gene || p.name, accession: p.accession };
         const s = organism(p.taxid);
-        const hit = s && p.gene ? await geneCalled(on, p.gene, s).catch(() => null) : null;
-        return only(hit && s ? geneFinding({ ...hit, also: [] }, hit.gene.symbol, s, p) : proteinFinding(p));
+        const gene = s ? await geneOf(on, p).catch(() => null) : null;
+        return only(gene && s ? geneFinding({ gene, also: [] }, gene.symbol, s, p) : proteinFinding(p));
       }
       const id = kind === "ncbigene" ? value : (await on.search("gene", `${value} AND alive[prop]`, 1)).ids[0];
       const [d] = id ? await on.about("gene", [id]) : [];
-      const s = organism(Number(d?.organism?.taxid)) ?? sp;
+      const s = organism(Number(d?.organism?.taxid)) ?? "";
       const g = d ? await byNumber(id, s) : null;
       about = g?.about ?? null;
       return only(g?.finding);
@@ -932,7 +955,8 @@ export async function lookUp(asked, { on, species = "human", tell }) {
         const drug = d.status === "fulfilled" ? d.value : null;
         let items = [...known, ...(drug ? [drug.finding] : [])];
         // "Insulin" is a drug's own name and only one of a gene's others: the drug first.
-        if (!ill && gene && drug?.exact && hit?.gene.how) items = [drug.finding, gene.finding];
+        // A compound in no trial isn't what people mean: ChEMBL has one called "COX-2".
+        if (!ill && gene && drug?.exact && drug.finding.kind === "drug" && hit?.gene.how) items = [drug.finding, gene.finding];
         if (!items.length && /^[1-9](?=.*[a-z])[a-z\d]{3}$/i.test(q)) {
           const p = await protein(on, `xref:pdb-${q}`).catch(() => null);
           if (p) items = [{ ...proteinFinding(p), alias: `${q.toUpperCase()} is a 3D structure of it.` }];
