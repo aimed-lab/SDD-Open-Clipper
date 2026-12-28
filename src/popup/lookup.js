@@ -307,8 +307,8 @@ export function mountLookup({ ask, state, snack, copy, refresh, openSheet, dress
             jump(rest),
             best?.state === "asking" && h("p", { class: "fine asking", text: "Looking it up…" }),
             ...(best?.items ?? []).map(card),
-            best?.missed && h("p", { class: "fine" }, [`${best.missed} didn't answer, so a drug by that name may be missing here. `, h("button", { type: "button", class: "again", text: "Try again", onclick: () => now && go(now.asked.q) })]),
-            best?.state === "failed" && !rest.length && h("p", { class: "notice", text: "The database didn't answer. Check your connection, then try again." }),
+            best?.missed && h("p", { class: "fine" }, [`${best.missed} didn't answer, so something by that name may be missing here. `, h("button", { type: "button", class: "again", text: "Try again", onclick: () => now && go(now.asked.q) })]),
+            best?.state === "failed" && h("p", { class: "notice" }, ["The databases didn't answer. Check your connection, then try again. ", h("button", { type: "button", class: "again", text: "Try again", onclick: () => now && go(now.asked.q) })]),
             over && h("div", { class: "empty" }, [tile(HUES.green, "search", 24), h("h2", { text: `Nothing found for “${now.asked.q}”` }), h("p", { text: "Check the spelling, or use fewer words." })]),
             ...(over ? [] : rest.map(group)),
           ]

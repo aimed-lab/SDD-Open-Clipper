@@ -44,8 +44,11 @@ Alt is the Option key.
 ## Which names can I look up?
 
 Any name a gene, protein, drug or disease goes by: `HER2` finds ERBB2, `Gleevec` finds imatinib, and `ALS` finds
-amyotrophic lateral sclerosis with the drugs approved or tested for it. The answer lists the other names. Some short
-names aren't in the databases it asks, such as `NASH`; then write the name out.
+amyotrophic lateral sclerosis with the drugs approved or tested for it. The answer lists the other names.
+
+A short name that isn't in those lists, such as `CKD`, is read from papers at PubMed that spell it out. That takes a few
+seconds longer, and the answer says what the short name stands for. Some mean more than one thing: if the answer isn't
+what you meant, write the name out.
 
 ## How do I move my library to another browser?
 
