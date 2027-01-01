@@ -3,9 +3,9 @@
   "signIn": "Sign in with ORCID",
   "issuer": "https://auth.smartdrugdiscovery.org/realms/sdd",
   "clientId": "",
-  "idp": "",
-  "scope": "openid profile offline_access",
+  "idp": "orcid",
+  "scope": "openid offline_access",
   "api": "https://console.smartdrugdiscovery.org",
-  "app": "",
+  "app": "openclipper",
   "open": "https://console.smartdrugdiscovery.org/library"
 }

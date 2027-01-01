@@ -44,13 +44,16 @@ maker adds one. Someone else's version may do other things.
 ## If you sign in
 
 * Signing in is your choice, and everything else works without it. You sign in on SDD's and ORCID's own pages, in their
-  own window. SDD Open Clipper never sees your password.
+  own window. The first time, SDD asks for your email address there, sends you a link, and asks you to accept its terms.
+  SDD Open Clipper never sees your password, and doesn't get your email address.
 * **When you sign in, what you have already saved in this browser is copied to your SDD Library**, not only what you save
   afterwards. If you share this browser, that includes what others saved in it.
 * After that, each new clip is copied about a minute after you save it. If you take it back before then, it isn't sent.
 * What is copied: the details above for each item, its type, your note, its folder, when you saved it, and a random number
-  that marks this install, which keeps the same clip from being saved twice. SDD also gets what any website gets when your
+  that marks this install, which keeps the same clip from being copied twice. SDD also gets what any website gets when your
   browser contacts it, such as your internet address.
+* Another browser, or this one after you install the extension again, counts as a new install. What you save or read back
+  in there is copied too, so your SDD Library can then have the same thing twice.
 * It is a copy. If you change, move or remove something in the Clipper later, the copy in your SDD Library stays as it
   was. You can change or delete it there.
 * It doesn't write to your public ORCID record.
@@ -71,7 +74,7 @@ maker adds one. Someone else's version may do other things.
 * In this browser, and nowhere else unless you sign in or export: what you save, your folders and notes; your last eight look-ups and the
   organism you chose; your NCBI key, if you added one; that you agreed to what it does, and a random number that
   marks this install; and, until you close the browser and for at most 30 minutes, the last answer.
-* If you sign in: your SDD name or user name, your SDD account's number, a key that keeps you signed in, and a list of
+* If you sign in: your SDD name, your SDD account's number, a key that keeps you signed in, and a list of
   what has been copied.
 * Signing out ends the sign-in and removes your name and the key. Your account's number and the list stay, so that
   signing in again doesn't copy everything twice. Your clips stay in this browser, and the copies stay in your SDD Library.

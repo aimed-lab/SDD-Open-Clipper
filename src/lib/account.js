@@ -55,13 +55,13 @@ async function tokens(c, form) {
   throw Object.assign(new Error("Sign-in didn't finish. Try again."), { ended: r.status === 400 || r.status === 401 });
 }
 
-/** @param {AccountConfig} c @param {any} t what the sign-in gave */
+/** A user name can be an e-mail address: only the name is kept. @param {AccountConfig} c @param {any} t what the sign-in gave */
 async function keep(c, t) {
   const who = claimsOf(t.access_token);
   if (!who.sub || who.iss !== c.issuer) throw new Error("Sign-in didn't say who you are. Try again.");
   const had = await getLocal(KEPT, /** @type {any} */ (null));
   const same = had?.sub === who.sub;
-  await setLocal(KEPT, { sub: who.sub, name: String(who.name || who.preferred_username || "You"), refresh: t.refresh_token ?? (same ? had.refresh : null), sent: same ? had.sent ?? [] : [], problem: null });
+  await setLocal(KEPT, { sub: who.sub, name: String(who.name || "You"), refresh: t.refresh_token ?? (same ? had.refresh : null), sent: same ? had.sent ?? [] : [], problem: null });
   await setSession(ACCESS, { token: t.access_token, until: Date.now() + (Number(t.expires_in) || 60) * 1000 });
 }
 

@@ -18,6 +18,8 @@ let calls;
 let answer;
 let opened = "";
 let tamper = false;
+/** @type {object} */
+let named;
 /** @type {Record<string, any>} */
 let local;
 
@@ -25,6 +27,7 @@ beforeEach(() => {
   calls = [];
   answer = (ops) => ops.map((o) => ({ key: o.key, status: "applied" }));
   tamper = false;
+  named = { name: "Ana", preferred_username: "ana@example.org" };
   local = { outbox: [entry("a"), entry("b")] };
   /** @type {Record<string, any>} */
   const session = {};
@@ -39,7 +42,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (/** @type {string} */ url, /** @type {any} */ init) => {
     const body = init.body instanceof URLSearchParams ? Object.fromEntries(init.body) : JSON.parse(init.body);
     calls.push({ url, body, auth: init.headers?.authorization ?? null });
-    if (url.endsWith("/token")) return new Response(JSON.stringify({ access_token: jwt({ iss: ACCOUNT.issuer, sub: "u1", name: "Ana" }), refresh_token: "r", expires_in: 300 }));
+    if (url.endsWith("/token")) return new Response(JSON.stringify({ access_token: jwt({ iss: ACCOUNT.issuer, sub: "u1", ...named }), refresh_token: "r", expires_in: 300 }));
     if (url.endsWith("/revoke")) return new Response("");
     const results = answer(body.ops);
     return results ? new Response(JSON.stringify({ results })) : new Response("{}", { status: 503 });
@@ -56,6 +59,13 @@ describe("an account", () => {
     expect(hash).toBe(q.get("code_challenge"));
     expect(Object.keys(calls[0].body)).not.toContain("client_secret");
     expect(await accountState()).toMatchObject({ on: true, who: "Ana", waiting: 2 });
+  });
+
+  it("keeps no user name, which can be an e-mail address", async () => {
+    named = { preferred_username: "ana@example.org" };
+    await signIn();
+    expect((await accountState()).who).toBe("You");
+    expect(JSON.stringify(local)).not.toContain("ana@");
   });
 
   it("isn't entered with an answer to another request", async () => {
