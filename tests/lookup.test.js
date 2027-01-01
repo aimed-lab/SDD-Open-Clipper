@@ -5,7 +5,7 @@
 import { WHO } from "../src/lib/about.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { SOURCES, abstractsOf, asker, assayFinding, lookUp, paperFinding, speciesOf, understand, variantFinding } from "../src/lib/lookup.js";
+import { longForm, SOURCES, abstractsOf, asker, assayFinding, lookUp, paperFinding, speciesOf, understand, variantFinding } from "../src/lib/lookup.js";
 import { citation, ris } from "../src/lib/cite.js";
 import { itemAddOp } from "../src/lib/item.js";
 
@@ -166,8 +166,12 @@ describe("a drug, by any of its names", () => {
     expect(parts.best.items[0]).toMatchObject({ title: "Imatinib", by: "Tyrosine-protein kinase ABL inhibitor" });
   });
   it("says so when neither answers, and doesn't pretend there is no such drug", async () => {
-    const { parts } = await answer("Gleevec", [NOTHING, ["www.ebi.ac.uk", () => new Response("", { status: 504 })]]);
+    const { parts } = await answer("Gleevec", [NOTHING, ["uniprot.org", { results: [] }], ["www.ebi.ac.uk", () => new Response("", { status: 504 })]]);
     expect(parts.best).toMatchObject({ state: "done", items: [], missed: "ChEMBL" });
+  });
+  it("says so when NCBI is the one that doesn't answer", async () => {
+    const { parts } = await answer("Gleevec", [["esearch", () => new Response("", { status: 503 })], ["uniprot.org", { results: [] }], ["get_es_data", { es_response: { hits: { hits: [] } } }]]);
+    expect(parts.best).toMatchObject({ state: "done", items: [], missed: "NCBI" });
   });
 });
 
@@ -190,7 +194,7 @@ describe("a disease, by any of its names", () => {
     expect(parts.best.items.map((f) => f.title)).toEqual(["Amyotrophic lateral sclerosis", "SOD1"]);
     expect(parts.best.items[0].text).toBe("It affects motor neurons. There are types.");
     expect(parts.drugs.items[0].title).toBe("Riluzole");
-    expect(asked.find((a) => a.url.searchParams.get("db") === "pubmed")?.url.searchParams.get("term")).toBe("ALS");
+    expect(asked.find((a) => a.url.searchParams.get("db") === "pubmed" && !/hasabstract/.test(a.url.href))?.url.searchParams.get("term")).toBe("ALS");
   });
   it("doesn't wait for a slow ChEMBL to say what is known", async () => {
     const slow = () => new Promise((r) => setTimeout(() => r({ es_response: { hits: { hits: [{ _source: { ...IMATINIB, molecule_synonyms: [{ molecule_synonym: "ALS" }] } }] } } }), 1300));
@@ -209,7 +213,14 @@ describe("a disease, by any of its names", () => {
 describe("other names, for the databases that don't know them", () => {
   it("looks for a gene's papers under both names", async () => {
     const { asked } = await answer("PD-L1", [["esearch db=gene", found(["29126"])], ["esummary db=gene", said({ 29126: CD274 })], NOTHING]);
-    expect(asked.find((a) => a.url.searchParams.get("db") === "pubmed")?.url.searchParams.get("term")).toBe("(PD-L1) OR (CD274)");
+    expect(asked.find((a) => a.url.searchParams.get("db") === "pubmed" && !/hasabstract/.test(a.url.href))?.url.searchParams.get("term")).toBe("(PD-L1) OR (CD274)");
+  });
+  it("finds a protein by the end of its name, but not by a word that ends many", async () => {
+    const named = (/** @type {string} */ name, /** @type {string} */ gene) => ({ ...PROTEIN, proteinDescription: { recommendedName: { fullName: { value: name } } }, genes: [{ geneName: { value: gene } }] });
+    const { parts } = await answer("survivin", [NOTHING, ["uniprot.org", { results: [named("Apoptosis inhibitor survivin", "BIRC5")] }]]);
+    expect(parts.best.items[0]).toMatchObject({ title: "BIRC5", alias: "“survivin” is part of a name it has at UniProt." });
+    const many = await answer("kinase", [NOTHING, ["uniprot.org", { results: Array.from({ length: 10 }, (_, i) => named(`Example ${i} kinase`, `EX${i}`)) }]]);
+    expect(many.parts.best.items).toEqual([]);
   });
   it("finds a protein by a name only UniProt has", async () => {
     const p = { ...PROTEIN, proteinDescription: { ...PROTEIN.proteinDescription, alternativeNames: [{ fullName: { value: "Example ligand" }, shortNames: [{ value: "EXL" }] }] } };
@@ -219,6 +230,45 @@ describe("other names, for the databases that don't know them", () => {
   it("doesn't take PubChem's answer to one word of a phrase it doesn't have", async () => {
     const { parts } = await answer("Nasu-Hakola disease", [["db=pcassay esearch", { esearchresult: { count: "145138", idlist: ["1"], warninglist: { quotedphrasesnotfound: ['"Nasu-Hakola disease"'] } } }], NOTHING]);
     expect(parts.assays).toMatchObject({ state: "done", total: 0, items: [] });
+  });
+});
+
+describe("what a short name stands for", () => {
+  it("is read from the words before it", () => {
+    for (const [short, before, long] of [
+      ["CKD", "In patients with chronic kidney disease", "chronic kidney disease"], ["MTX", "the efficacy of methotrexate", "methotrexate"], ["ATRA", "treated with all-trans retinoic acid", "all-trans retinoic acid"],
+      ["NSCLC", "management of advanced non-small cell lung cancer", "non-small cell lung cancer"], ["CKD", "the usual care", ""], ["MS", "forms (mild) of the disease", ""],
+    ])
+      expect(longForm(short, before), short).toBe(long);
+  });
+  const text = (/** @type {string[]} */ ...said) => said.map((s, i) => `${i + 1}. J Example. 2026.\n\nA title.\n\n${s}`).join("\n\n\n");
+  const KIDNEY = { uid: "68051436", ds_meshterms: ["Renal Insufficiency, Chronic", "Chronic Kidney Disease"], ds_scopenote: "The kidneys fail slowly.", ds_idxlinks: [{ treenum: "C12.050" }] };
+  /** @type {any} */
+  const PAPERS = ["esearch db=pubmed hasabstract", found(["1", "2", "3", "4"])];
+  /** @type {any} */
+  const EMPTY = ["esearch", found([])];
+  /** @type {any} */
+  const NONE = ["get_es_data", { es_response: { hits: { hits: [] } } }];
+  const same = (/** @type {string} */ s) => text(...Array(4).fill(s));
+  it("finds the disease that papers mean by it, and says why", async () => {
+    const { parts } = await answer("CKD", [PAPERS, ["efetch", same("Chronic kidney\ndisease (CKD) is common.")], ["esearch db=mesh chronic", found(["68051436"])], ["esummary db=mesh", said({ 68051436: KIDNEY })], EMPTY, NONE]);
+    expect(parts.best.items[0]).toMatchObject({ title: "Renal Insufficiency, Chronic", alias: "“CKD” is often short for chronic kidney disease.", source: "MeSH" });
+  });
+  it("comes before a gene that only has it for an alias, which stays below", async () => {
+    const MTX1 = { uid: "4580", name: "MTX1", nomenclaturesymbol: "MTX1", nomenclaturename: "metaxin 1", otheraliases: "MTX, MTXN", organism: { taxid: 9606 } };
+    const drug = { molecule_chembl_id: "CHEMBL34259", pref_name: "METHOTREXATE", max_phase: "4.0", molecule_type: "Small molecule", molecule_synonyms: [{ molecule_synonym: "METHOTREXATE" }] };
+    const { parts } = await answer("MTX", [["esearch db=gene MTX", found(["4580"])], ["esummary db=gene", said({ 4580: MTX1 })], PAPERS, ["efetch", same("Methotrexate (MTX) is a drug.")], EMPTY, ["uniprot.org", { results: [] }], ["get_es_data", { es_response: { hits: { hits: [{ _source: drug }] } } }]]);
+    expect(parts.best.items.map((f) => f.title)).toEqual(["Methotrexate", "MTX1"]);
+  });
+  it("doesn't put a gene's old name before the drug sold by it", async () => {
+    const AVIL = { uid: "10677", name: "AVIL", nomenclaturesymbol: "AVIL", nomenclaturename: "advillin", otheraliases: "ADVIL, DOC6", organism: { taxid: 9606 } };
+    const drug = { molecule_chembl_id: "CHEMBL521", pref_name: "IBUPROFEN", max_phase: "4.0", molecule_type: "Small molecule", molecule_synonyms: [{ molecule_synonym: "Advil", syn_type: "TRADE_NAME" }] };
+    const { parts } = await answer("Advil", [["esearch db=gene", found(["10677"])], ["esummary db=gene", said({ 10677: AVIL })], EMPTY, ["uniprot.org", { results: [] }], ["get_es_data", { es_response: { hits: { hits: [{ _source: drug }] } } }]]);
+    expect(parts.best.items.map((f) => f.title)).toEqual(["Ibuprofen", "AVIL"]);
+  });
+  it("needs more than two papers to say so", async () => {
+    const { parts } = await answer("CKD", [PAPERS, ["efetch", text("Chronic kidney disease (CKD).", "Chronic kidney disease (CKD).")], ["esearch db=mesh chronic", found(["68051436"])], ["esummary db=mesh", said({ 68051436: KIDNEY })], EMPTY, ["uniprot.org", { results: [] }], NONE]);
+    expect(parts.best.items).toEqual([]);
   });
 });
 

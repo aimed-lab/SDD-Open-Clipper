@@ -296,14 +296,19 @@ async function geneOf(on, p) {
   return all.find((g) => plain(g.symbol) === plain(p.gene)) ?? (all.length === 1 ? all[0] : null);
 }
 
-/** The protein that goes by this name at UniProt, for a name NCBI Gene doesn't have. @param {Asker} on @param {string} q @param {string} sp */
+/** The protein that goes by this name at UniProt, or whose name ends with it, for a name NCBI Gene doesn't have. @param {Asker} on @param {string} q @param {string} sp */
 async function proteinCalled(on, q, sp) {
   const want = plain(q);
   if (want.length < 3) return null;
   const said = q.replace(/["\\]/g, " ").trim();
   const r = await on.json(`${SOURCES.uniprot.at}/uniprotkb/search?query=${enc(`(gene:"${said}" OR protein_name:"${said}") AND organism_id:${SPECIES[sp][1]} AND reviewed:true`)}&fields=${UNIPROT_FIELDS}&format=json&size=10`);
-  const p = list(r.results).find((x) => proteinNames(x).some((n) => plain(n) === want));
-  return p ? proteinOf(p) : null;
+  const all = list(r.results);
+  const p = all.find((x) => proteinNames(x).some((n) => plain(n) === want));
+  if (p) return { p: proteinOf(p), exact: true, also: [] };
+  // "Survivin" is only the end of a name: "Apoptosis inhibitor survivin". A word that ends the names of many ("kinase") means none of them.
+  const end = ` ${said.toLowerCase()}`;
+  const ending = all.length < 10 && want.length > 3 ? all.filter((x) => proteinNames(x).some((n) => n.toLowerCase().endsWith(end))).map(proteinOf) : [];
+  return ending.length && ending.length <= 3 ? { p: ending[0], exact: false, also: ending.slice(1).map((x) => x.gene || x.name) } : null;
 }
 
 /** Every name UniProt has for a protein and its gene. @param {any} p @returns {string[]} */
@@ -427,7 +432,7 @@ const either = (on, index, service) =>
     return service();
   });
 
-const FIELDS = [...MOLECULE.split(","), "molecule_synonyms.molecule_synonym", "molecule_hierarchy.parent_chembl_id"];
+const FIELDS = [...MOLECULE.split(","), "molecule_synonyms.molecule_synonym", "molecule_synonyms.syn_type", "molecule_hierarchy.parent_chembl_id"];
 const PARENT = MOLECULE.split(",").map((f) => `parent_molecule.${f}`);
 const MECHANISMS = "chembl_mechanism_by_parent_target";
 const ids = (/** @type {any[]} */ rows) => [...new Set(rows.map((x) => x.molecule_chembl_id))];
@@ -473,7 +478,7 @@ const moleculesAt = async (on, molecules) => list((await on.json(`${CHEMBL}/mole
 /** One molecule by its number. @param {Asker} on @param {string} id @returns {Promise<any>} */
 const moleculeAt = (on, id) => either(on, async () => (await on.index("chembl_molecule", { size: 1, _source: FIELDS, query: { term: { molecule_chembl_id: id } } })).rows[0], async () => (await moleculesAt(on, [id]))[0]);
 
-/** The molecule that goes by this name. One that only resembles it isn't an answer. @param {Asker} on @param {string} q @returns {Promise<{ finding: Finding, exact: boolean } | null>} */
+/** The molecule that goes by this name. One that only resembles it isn't an answer. @param {Asker} on @param {string} q @returns {Promise<{ finding: Finding, exact: boolean, sold: boolean } | null>} `sold`: an approved drug's trade name. */
 async function drugCalled(on, q) {
   const want = plain(q);
   if (want.length < 3) return null;
@@ -490,7 +495,8 @@ async function drugCalled(on, q) {
     .sort((a, b) => Number(b.exact) - Number(a.exact) || (Number(b.m.max_phase) || 0) - (Number(a.m.max_phase) || 0));
   if (!named.length) return null;
   const { m, exact } = named[0];
-  return { finding: await drugWith(on, m, q), exact };
+  const sold = Number(m.max_phase) === 4 && list(m.molecule_synonyms).some((s) => s.syn_type === "TRADE_NAME" && plain(s.molecule_synonym) === want);
+  return { finding: await drugWith(on, m, q), exact, sold };
 }
 
 /** A salt acts as the molecule it's a salt of. @param {Asker} on @param {any} m @param {string} [q] */
@@ -608,6 +614,69 @@ function diseaseFinding({ mesh, title, names, text }, q) {
     links: [...(mesh ? [{ name: "MeSH", url }] : []), { name: "MedGen", url: medgen }, { name: "Open Targets", url: `https://platform.opentargets.org/search?q=${enc(title)}` }],
     capture: { mode: "page", url, kind: "ontology_term", title, summary: text || null, ids: mesh ? { mesh } : {}, site: mesh ? "MeSH" : "MedGen" },
   };
+}
+
+// ---------------------------------------------------------------------------
+// What a short name stands for
+// ---------------------------------------------------------------------------
+
+/** One short word, as "ckd", "5-FU" or "NAFLD" are, and not a name such as "Gleevec". */
+const isShort = (/** @type {string} */ q) => /^(?=.*[a-z].*[a-z])[a-z\d-]{2,8}$/i.test(q) && (q.length <= 5 || /\d|[A-Z].*[A-Z]/.test(q));
+
+/**
+ * The words before "(CKD)" that it stands for, or "". Its letters are found from the last to the first, and the first one
+ * has to begin a word (Schwartz and Hearst, 2003: https://psb.stanford.edu/psb-online/proceedings/psb03/schwartz.pdf).
+ * @param {string} short @param {string} before
+ */
+export function longForm(short, before) {
+  const words = before.trim().split(/\s+/).slice(-Math.min(short.length + 5, short.length * 2)).join(" ");
+  const text = words.toLowerCase();
+  const want = short.toLowerCase().replace(/[^a-z\d]/g, "");
+  let at = text.length;
+  for (let i = want.length - 1; i >= 0; i--) {
+    do at--;
+    while (at >= 0 && (text[at] !== want[i] || (i === 0 && at > 0 && /[a-z\d]/.test(text[at - 1]))));
+    if (at < 0) return "";
+  }
+  const long = words.slice(at);
+  return long.length > short.length + 1 && !/[()[\];:]/.test(long) ? long : "";
+}
+
+/** How many papers are read for it, and how many have to agree. */
+const READ = 60;
+const AGREE = 3;
+
+/**
+ * What a short name stands for in the papers that spell it out, the most common first. PubMed says only what people
+ * mean by it: what the thing is, its own database says.
+ * @param {Asker} on @param {string} q @returns {Promise<string[]>}
+ */
+async function spelledOut(on, q) {
+  const { ids } = await on.search("pubmed", `"${q}"[tiab] AND hasabstract`, READ);
+  if (!ids.length) return [];
+  const papers = (await (await on.ncbi("efetch", { db: "pubmed", id: ids.join(","), rettype: "abstract", retmode: "text" })).text()).split(/\n\n\n(?=\d+\. )/);
+  /** @type {Map<string, { n: number, as: Map<string, number> }>} */
+  const said = new Map();
+  for (const paper of papers) {
+    const text = paper.replace(/\s+/g, " ");
+    const own = new Map();
+    for (const m of text.matchAll(/\(([\w-]{2,10})[),;]/g)) {
+      if (plain(m[1]) !== plain(q) && plain(m[1]) !== `${plain(q)}s`) continue;
+      const long = longForm(q, text.slice(Math.max(0, m.index - 150), m.index));
+      if (long) own.set(sameName(long), long.toLowerCase());
+    }
+    for (const [key, long] of own) {
+      const x = said.get(key) ?? { n: 0, as: new Map() };
+      x.n++;
+      x.as.set(long, (x.as.get(long) ?? 0) + 1);
+      said.set(key, x);
+    }
+  }
+  return [...said.values()]
+    .filter((x) => x.n >= AGREE)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 3)
+    .map((x) => [...x.as].sort((a, b) => b[1] - a[1])[0][0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -928,6 +997,26 @@ export async function lookUp(asked, { on, species = "human", tell }) {
   const genes = few ? geneCalled(on, q, sp) : Promise.resolve(null);
   // A gene called by its own symbol isn't looked for among the diseases.
   const diseases = few ? genes.catch(() => null).then((g) => (g?.gene.how === 0 ? null : diseaseCalled(on, q))) : Promise.resolve(null);
+  /** What a short name that isn't a gene's symbol stands for, looked up by those words. */
+  const meant = few && isShort(q) ? genes.catch(() => null).then((g) => (g?.gene.how === 0 ? null : meaning())) : Promise.resolve(null);
+  /** @returns {Promise<{ long: string, ill?: Disease, hit?: NonNullable<Awaited<ReturnType<typeof geneCalled>>>, drug?: Finding } | null>} */
+  const meaning = async () => {
+    const [g, i, longs] = await Promise.all([genes.catch(() => null), diseases.catch(() => null), spelledOut(on, q)]);
+    for (const [n, long] of longs.entries()) {
+      const same = (/** @type {string[]} */ names) => names.some((x) => sameName(x) === sameName(long));
+      if (i && same([i.title, ...i.names])) return { long, ill: i };
+      if (g && same([g.gene.full, ...g.gene.others])) return { long, hit: g };
+      // A rarer meaning only counts where nothing goes by the short name itself.
+      if (n && (g || i)) break;
+      const [ill, hit, drug] = await Promise.all([diseaseCalled(on, long), geneCalled(on, long, sp), drugCalled(on, long).catch(() => null)]);
+      if (ill) return { long, ill };
+      if (hit && hit.gene.symbol === g?.gene.symbol) return { long, hit };
+      // ChEMBL has proteins among its drugs, under many names: over a gene, only one that is called just that.
+      if (drug?.finding.kind === "drug" && (drug.exact || !g)) return { long, drug: drug.finding };
+      if (hit) return { long, hit };
+    }
+    return null;
+  };
   /** What it's also called, for the databases that don't know. Only NCBI is waited for, never a slower database. */
   const called = Promise.allSettled([genes, diseases]).then(([g, d]) => {
     const ill = d.status === "fulfilled" ? d.value : null;
@@ -940,35 +1029,48 @@ export async function lookUp(asked, { on, species = "human", tell }) {
   const best = few
     ? part("best", async () => {
         const drugs = Promise.allSettled([drugCalled(on, q)]);
-        const [g, i] = await Promise.allSettled([genes, diseases]);
+        // What goes by the short name itself is shown meanwhile, still looking: reading papers for its meaning takes seconds.
+        const first = Promise.all([genes, diseases]).then(async ([h, x]) => [x && diseaseFinding(x, q), h && (await whole(h, sp)).finding].filter((f) => !!f));
+        let settled = false;
+        first.then((items) => !settled && items.length && tell({ key: "best", state: "asking", items, total: items.length }), () => {});
+        const [g, i, m] = await Promise.allSettled([genes, diseases, meant]);
+        settled = true;
         const hit = g.status === "fulfilled" ? g.value : null;
-        const ill = i.status === "fulfilled" ? i.value : null;
-        const gene = hit ? await whole(hit, sp) : null;
+        const means = m.status === "fulfilled" ? m.value : null;
+        // What people mean by a short name comes before what only happens to be called that: "MTX" is methotrexate, not MTX1.
+        const ill = means ? means.ill ?? null : i.status === "fulfilled" ? i.value : null;
+        const other = means?.ill && i.status === "fulfilled" && i.value && i.value.title !== means.ill.title ? i.value : null;
+        const gene = means?.hit ? await whole({ ...means.hit, also: [hit?.gene.symbol ?? "", ...(hit?.also ?? [])].filter((x) => x && x !== means.hit?.gene.symbol) }, sp) : hit ? await whole(hit, sp) : null;
+        const short = means ? `“${q}” is often short for ${means.long}.` : "";
         // "ALS" is a disease first, and only an old name of the gene SOD1.
-        acting = ill?.mesh ? part("drugs", async () => ({ ...(await drugsAgainst(on, ill.mesh)), against: ill.title })) : ill ? null : actingOn(gene?.about ?? null);
-        const known = [ill ? diseaseFinding(ill, q) : null, gene?.finding].filter((x) => !!x);
+        acting = ill?.mesh ? part("drugs", async () => ({ ...(await drugsAgainst(on, ill.mesh)), against: ill.title })) : ill || means?.drug ? null : actingOn(gene?.about ?? null);
+        const known = [ill ? { ...diseaseFinding(ill, q), ...(short ? { alias: short } : {}) } : null, means?.drug ? { ...means.drug, alias: short } : null, other ? diseaseFinding(other, q) : null, gene ? { ...gene.finding, ...(means?.hit ? { alias: short } : {}) } : null].filter((x) => !!x);
         // What's known already isn't held back by a slow ChEMBL: the drug joins it when it comes.
         const slow = known.length ? setTimeout(() => tell({ key: "best", state: "done", items: known, total: known.length }), EARLY) : undefined;
         const [d] = await drugs;
         clearTimeout(slow);
-        if (g.status === "rejected" && d.status === "rejected" && i.status === "rejected") throw g.reason;
         const drug = d.status === "fulfilled" ? d.value : null;
-        let items = [...known, ...(drug ? [drug.finding] : [])];
-        // "Insulin" is a drug's own name and only one of a gene's others: the drug first.
+        const silent = new Set([...([g, i, m].some((x) => x.status === "rejected") ? [SOURCES.ncbi.name] : []), ...(d.status === "rejected" ? [SOURCES.chembl.name] : [])]);
+        let items = [...known, ...(drug && drug.finding.id !== means?.drug?.id ? [drug.finding] : [])];
+        // "Insulin" is a drug's own name and only one of a gene's others, as "Advil" is what one is sold as: the drug first.
         // A compound in no trial isn't what people mean: ChEMBL has one called "COX-2".
-        if (!ill && gene && drug?.exact && drug.finding.kind === "drug" && hit?.gene.how) items = [drug.finding, gene.finding];
+        if (!ill && !means && gene && (drug?.exact || drug?.sold) && drug.finding.kind === "drug" && hit?.gene.how) items = [drug.finding, gene.finding];
         if (!items.length && /^[1-9](?=.*[a-z])[a-z\d]{3}$/i.test(q)) {
-          const p = await protein(on, `xref:pdb-${q}`).catch(() => null);
+          const p = await protein(on, `xref:pdb-${q}`).catch(() => void silent.add(SOURCES.uniprot.name));
           if (p) items = [{ ...proteinFinding(p), alias: `${q.toUpperCase()} is a 3D structure of it.` }];
         }
         if (!items.length) {
-          const p = await proteinCalled(on, q, sp).catch(() => null);
-          if (p) {
-            items = [{ ...proteinFinding(p), ...([p.gene, p.name].some((n) => plain(n) === plain(q)) ? {} : { alias: `“${q}” is another name for it.` }) }];
+          const at = await proteinCalled(on, q, sp).catch(() => void silent.add(SOURCES.uniprot.name));
+          if (at) {
+            const { p, exact, also } = at;
+            const alias = exact ? `“${q}” is another name for it.` : `“${q}” is part of a name it has at UniProt.`;
+            items = [{ ...proteinFinding(p), ...([p.gene, p.name].some((n) => plain(n) === plain(q)) ? {} : { alias }), ...(also.length ? { also } : {}) }];
             acting = actingOn({ symbol: p.gene || p.name, accession: p.accession });
           }
         }
-        return { items, total: items.length, ...(d.status === "rejected" ? { missed: SOURCES.chembl.name } : {}) };
+        // Nothing found is an answer only when everyone answered.
+        if (!items.length && g.status === "rejected" && d.status === "rejected" && i.status === "rejected") throw g.reason;
+        return { items, total: items.length, ...(silent.size ? { missed: [...silent].join(" and ") } : {}) };
       })
     : null;
   await Promise.all([

@@ -48,6 +48,12 @@ A gene, a protein, a drug or a disease is found by any of its names, and only wh
 spaces and dashes. Genes' names come from NCBI Gene (and UniProt), drugs' from ChEMBL, and diseases' from MeSH and
 MedGen at NCBI. MedGen knows short names such as `ALS`, and gives the MeSH term that ChEMBL lists drugs under.
 
+Many short names, such as `CKD` or `MTX`, are in none of those lists, or are there only as an old name of some gene.
+So for a short name that isn't a gene's symbol, `spelledOut()` reads the abstracts of up to 60 papers at PubMed that
+use it, and counts what they write before it in brackets: "chronic kidney disease (CKD)". Three papers have to agree.
+Those words are then looked up, and that answer comes first and says why. PubMed only says what people mean by it:
+what it is still comes from the database for that kind of thing.
+
 ChEMBL is asked in two ways. The search index behind its own website answers in about a second, but isn't documented
 and may change. Its documented service can take half a minute or give up. So the index is asked first, and the
 service when the index fails. When neither answers, the popup says so.
