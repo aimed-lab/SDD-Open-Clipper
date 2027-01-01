@@ -3,7 +3,6 @@
 // @ts-check
 // Pieces the popup and the welcome page both show.
 
-import { ACCOUNT } from "../lib/about.js";
 import { icon } from "./icons.js";
 import { lookOf, paint } from "./look.js";
 
@@ -46,7 +45,7 @@ export function agreement(links, onAgree, again = false) {
     again && h("p", { class: "agree-new", text: NEWS.text }),
     h("ul", {}, [
       line("paper", "It reads a page only when you ask.", "The page’s address, title, people, dates, abstract, picture and figures, any skills for AI agents on it, and any words you highlight."),
-      line("library", "It keeps what you clip in this browser.", ACCOUNT ? `If you sign in, a copy goes to ${ACCOUNT.name}. Without that, it stays here.` : "There’s no account and no server. Export your library to a file whenever you like."),
+      line("library", "It keeps what you clip in this browser.", "There’s no account and no server. Export your library to a file whenever you like."),
       line("search", "It asks public databases what you look up.", "Your browser asks the CFDE Workbench, NCBI, UniProt, ChEMBL and ClinicalTrials.gov directly. Nobody else sees it. Your browser may say that the Clipper can read cfde.cloud: that is for these answers."),
       line("check", "It sends nothing else.", "No browsing history, tracking, ads or selling."),
     ]),

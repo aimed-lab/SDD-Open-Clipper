@@ -588,31 +588,7 @@ function renderDone() {
   $("undo").hidden = already || completed;
   const event = saved.kind === "event" && saved.url ? saved : null;
   $("share-done").hidden = !event;
-  void accountBox($("account-done"));
   $("share-done").onclick = () => shareSheet(event);
-}
-
-/**
- * The account, in a build that has one: sign in, or what's copied there. Hidden in this repository's build.
- * @param {HTMLElement} box
- */
-async function accountBox(box) {
-  /** @type {import("../lib/account.js").AccountState} */
-  const a = await ask("account").catch(() => ({ on: false }));
-  box.hidden = !a.on;
-  if (!a.on) return;
-  const again = () => accountBox(box);
-  const act = (/** @type {string} */ type, /** @type {string} */ text, look = "line") => h("button", { type: "button", class: `btn ${look}`, text, onclick: async (/** @type {Event} */ e) => {
-    /** @type {HTMLButtonElement} */ (e.currentTarget).disabled = true;
-    const r = await ask(type).catch(() => null);
-    if (!r || r.ok === false || r.error) snack("That didn't work. Your clips are safe in this browser.");
-    await again();
-  } });
-  if (!a.who) return box.replaceChildren(h("p", { text: a.ended ? `You were signed out of ${a.name}. Your clips are safe in this browser.` : `Keep a copy in ${a.name}, and open it from any computer.` }), act("accountIn", a.signIn ?? "Sign in", "solid wide"));
-  box.replaceChildren(
-    h("p", { role: "status", text: a.problem ?? (a.waiting ? `New clips go to ${a.name} in a minute. Signed in as ${a.who}.` : `Copied to ${a.name}. Signed in as ${a.who}.`) }),
-    h("div", { class: "pair" }, [h("a", { class: "btn line", href: a.open, target: "_blank", rel: "noopener noreferrer", text: `Open ${a.name}` }), a.waiting ? act("accountSend", a.problem ? "Try again" : "Copy now") : act("accountOut", "Sign out")]),
-  );
 }
 
 /**
@@ -714,7 +690,6 @@ function grouped(items) {
 }
 
 function renderLibrary() {
-  void accountBox($("account-library"));
   const items = st.items;
   $("list-bar").hidden = $("export-part").hidden = !items.length;
   $("export").lastElementChild.textContent = items.length ? "Export" : "Import";

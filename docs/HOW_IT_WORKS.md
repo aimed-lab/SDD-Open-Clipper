@@ -103,5 +103,4 @@ real one, with sample answers from `scripts/databases.mjs`: no test asks the rea
 
 ## The official SDD Clipper
 
-SDD's own Clipper can also sign in to an SDD account and sync the library with it. Nothing here needs that. A build of this one can
-copy the library to an account, which is off here: [ACCOUNT.md](ACCOUNT.md).
+SDD's own Clipper can also sign in to an SDD account and sync the library with it. Nothing here needs that.

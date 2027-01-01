@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ACCOUNT, CREDIT, MADE } from "../src/lib/about.js";
+import { CREDIT, MADE } from "../src/lib/about.js";
 import { SOURCES } from "../src/lib/lookup.js";
 
 const root = new URL("../", import.meta.url);
@@ -25,7 +25,6 @@ describe("the extension", () => {
   });
 
   it("has no account: nobody is asked to sign in, and the manifest couldn't do it", () => {
-    expect(ACCOUNT).toBeNull();
     expect(manifest.permissions).not.toContain("identity");
   });
 
@@ -54,8 +53,7 @@ describe("the repository", () => {
     const email = /[\w.+-]+@(?!(?:[\w-]+\.)*example\.(?:org|com|edu)\b)[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi;
     for (const f of texts) {
       if (f === "tests/open.test.js") continue;
-      // The one place with a sign-in, for a build that has an account. This one has none (below).
-      expect(f === "src/lib/account.js" ? read(f).replace("launchWebAuthFlow(", "") : read(f), f).not.toMatch(never);
+      expect(read(f), f).not.toMatch(never);
       expect((read(f).match(email) ?? []).filter((a) => a !== "smartdrugdiscovery@gmail.com"), f).toEqual([]);
     }
     expect(files.filter((f) => /\.(pem|crx|key|env)$/.test(f))).toEqual([]);
