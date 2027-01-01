@@ -186,8 +186,6 @@ button.row:hover { background: var(--hover); }
 .pair { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .tip { display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 12px; border-radius: 14px; background: var(--warn-soft); color: var(--warn); font-size: 13px; line-height: 1.4; }
 .tip p { flex: 1; }
-.account { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 13px; line-height: 1.4; }
-.account .pair { align-items: center; }
 
 /* --- Look up --- */
 #look-body { display: grid; gap: 14px; }
@@ -319,6 +317,7 @@ button.row:hover { background: var(--hover); }
 .pick.in .tile { width: 28px; height: 28px; border-radius: 8px; }
 .sheet-text { padding: 0 8px 6px; }
 #export-part:not([hidden]) + #import-part { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sheet-body.share { padding: 2px 18px 18px; }
 .sheet-body .note { margin: 4px 6px 6px; width: auto; background: var(--surface); }
 .sheet-body .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 2px 6px 0; }
 .acts > * { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 58px; padding: 8px 4px; border: 0; border-radius: 13px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); text-decoration: none; font-size: 12.5px; font-weight: 550; }

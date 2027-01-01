@@ -411,6 +411,18 @@ describe("asking", () => {
     await Promise.all([make().search("gene", "a", 1), make().search("gene", "b", 1), make().search("gene", "c", 1)]);
     expect(at[2] - at[0]).toBeGreaterThanOrEqual(75);
   });
+  it("keeps the gap when it asks again, too", async () => {
+    /** @type {number[]} */
+    const at = [];
+    const on = asker({ gap: 40, fetch: /** @type {any} */ (async () => {
+      at.push(Date.now());
+      if (at.length === 1) throw new TypeError("Failed to fetch");
+      return ok(found([]));
+    }) });
+    await Promise.all(["a", "b", "c", "d"].map((w) => on.search("gene", w, 1)));
+    expect(at).toHaveLength(5);
+    expect(Math.min(...at.slice(1).map((t, i) => t - at[i]))).toBeGreaterThanOrEqual(35);
+  });
   it("stops when something else is looked up", async () => {
     const stop = new AbortController();
     const on = asker({ gap: 30, signal: stop.signal, fetch: /** @type {any} */ (async () => ok(found([]))) });

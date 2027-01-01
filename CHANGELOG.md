@@ -1,5 +1,11 @@
 # Changelog
 
+## Next
+
+* When NCBI says it has too many requests, Look up waits its turn before it asks again, so it doesn't add to them.
+* The window for sharing an event has room around its text.
+* The code for signing in to an account, which was switched off, is gone. The Clipper works as before, without an account.
+
 ## 1.0.0
 
 * Look up searches the CFDE Workbench first: what the NIH Common Fund programs have on a gene, a disease, a drug or a topic. This needs a permission for cfde.cloud, and everyone is asked to agree again.

@@ -33,12 +33,6 @@ export const MADE = Object.freeze({ text: "Open source, created by Dr. Jake Chen
 export const CHANNEL = Object.freeze({ name: "CFDE channel", place: "SDD Public", url: "https://public.smartdrugdiscovery.org/c/cfde?tab=shelf", events: "https://public.smartdrugdiscovery.org/c/cfde?tab=manage&section=events" });
 
 /**
- * The account the library can be copied to. None in this repository's build: docs/ACCOUNT.md says what turning it on takes.
- * @type {import("./account.js").AccountConfig | null}
- */
-export const ACCOUNT = null;
-
-/**
  * Who is asking, for NCBI: it wants every program to say its name and an address it can write to before it blocks
  * one that misbehaves (https://www.ncbi.nlm.nih.gov/books/NBK25497/). The same for everyone who uses this build,
  * and never the person's own. Put your own in a build that you give to others.

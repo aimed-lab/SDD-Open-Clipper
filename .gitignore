@@ -16,3 +16,6 @@ dist/
 src/lib/config.js
 src/lib/auth.js
 src/lib/api.js
+src/lib/sync.js
+src/lib/account.js
+account.json

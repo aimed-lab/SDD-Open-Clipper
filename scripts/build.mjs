@@ -8,8 +8,6 @@ import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
-import { ACCOUNT } from "../src/lib/about.js";
-import { withAccount } from "./account.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const src = join(root, "src");
@@ -19,9 +17,6 @@ const manifest = JSON.parse(readFileSync(join(src, "manifest.json"), "utf8"));
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 cpSync(src, join(dist, "unpacked"), { recursive: true });
-// A build with an account needs a permission and two addresses more; without one this changes nothing.
-const manifestText = ACCOUNT ? JSON.stringify(withAccount(manifest, ACCOUNT), null, 2) : readFileSync(join(src, "manifest.json"), "utf8");
-writeFileSync(join(dist, "unpacked", "manifest.json"), manifestText);
 // The license asks that whoever gets the extension gets these two as well.
 const LEGAL = ["LICENSE", "NOTICE"];
 for (const f of LEGAL) cpSync(join(root, f), join(dist, "unpacked", f));
@@ -35,7 +30,7 @@ const files = [];
   }
 })(src);
 
-const entries = [...files.map((p) => ({ name: relative(src, p).split(sep).join("/"), data: p === join(src, "manifest.json") ? Buffer.from(manifestText) : readFileSync(p) })), ...LEGAL.map((name) => ({ name, data: readFileSync(join(root, name)) }))];
+const entries = [...files.map((p) => ({ name: relative(src, p).split(sep).join("/"), data: readFileSync(p) })), ...LEGAL.map((name) => ({ name, data: readFileSync(join(root, name)) }))];
 
 const zipPath = join(dist, `sdd-open-clipper-${manifest.version}.zip`);
 writeFileSync(zipPath, zip(entries));

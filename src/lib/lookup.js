@@ -186,30 +186,37 @@ export function asker({ fetch: get = (u, i) => fetch(u, i), signal = null, key =
   const ncbi = (tool, params) => {
     const p = new URLSearchParams({ ...params, ...WHO, ...(key ? { api_key: key } : {}) });
     const send = () => (key ? once(`${EUTILS}/${tool}.fcgi`, { method: "POST", body: p }) : once(`${EUTILS}/${tool}.fcgi?${p}`));
-    const mine = at.turn.then(async () => {
-      signal?.throwIfAborted();
-      const rest = at.last + gap - Date.now();
-      if (rest > 0) await wait(rest);
-      signal?.throwIfAborted();
-      at.last = Date.now();
-    });
-    at.turn = mine.catch(() => {});
-    return mine.then(async () => {
-      // NCBI's "too many requests" comes without the header that lets a page read it, so the browser says only that the
-      // request failed (a TypeError), as it does for a lost connection. Either is worth another try.
-      const attempt = () => send().catch((e) => {
+    const myTurn = () => {
+      const mine = at.turn.then(async () => {
+        signal?.throwIfAborted();
+        const rest = at.last + gap - Date.now();
+        if (rest > 0) await wait(rest);
+        signal?.throwIfAborted();
+        at.last = Date.now();
+      });
+      at.turn = mine.catch(() => {});
+      return mine;
+    };
+    // NCBI's "too many requests" comes without the header that lets a page read it, so the browser says only that the
+    // request failed (a TypeError), as it does for a lost connection. Either is worth another try, unless the computer
+    // is offline. Each try waits in the line again, so that asking again never makes "too many" worse.
+    const attempt = async () => {
+      await myTurn();
+      return send().catch((e) => {
         if (e instanceof TypeError && globalThis.navigator?.onLine !== false) return null;
         throw e;
       });
+    };
+    const ask = async () => {
       let r = await attempt();
       for (let again = 1; (!r || r.status === 429) && again <= 3; again++) {
         await wait(gap * 2 ** again + Math.random() * gap);
-        signal?.throwIfAborted();
         r = await attempt();
       }
       if (!r) throw new Error("NCBI didn't answer");
       return good(r);
-    });
+    };
+    return ask();
   };
   /** Ids for a search, and how many there are. @param {string} db @param {string} term @param {number} max @param {string} [sort] */
   const search = async (db, term, max, sort = "relevance") => {
