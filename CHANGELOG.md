@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## 1.0.1
 
 * When NCBI says it has too many requests, Look up waits its turn before it asks again, so it doesn't add to them.
 * The window for sharing an event has room around its text.

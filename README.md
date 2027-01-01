@@ -7,14 +7,14 @@ Common Fund Data Ecosystem (CFDE). Look up a gene,
 protein, drug, disease, variant, assay, paper or trial without leaving the page you're on, save what you find, and
 take it with you to Zotero, EndNote or a spreadsheet.
 
-Version 1.0.0 has no account, no server and no tracking. What you save stays in your browser.
+Version 1.0.1 has no account, no server and no tracking. What you save stays in your browser.
 
 [![Get it for Google Chrome](assets/get-chrome.svg)](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
 [![Get it for Microsoft Edge](assets/get-edge.svg)](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
 
 The buttons open the browsers' stores. There it still has its earlier name, SDD Clipper, and an earlier version: 0.5.2 for Chrome and
 0.5.1 for Edge. That version has an optional SDD account and [its own privacy notice](https://clipper.smartdrugdiscovery.org/privacy).
-This page is about version 1.0.0, which you can [try as a test version](docs/USER_GUIDE.md#install-it).
+This page is about the open build, version 1.0.1, which you [load from a folder](docs/USER_GUIDE.md#install-it).
 
 © 2026 [Smart Drug Discovery Network](https://www.smartdrugdiscovery.org). The code here: [Apache License 2.0](LICENSE), with the credit in
 [NOTICE](NOTICE). This page and the guides: [CC BY 4.0](docs/LICENSE). [What you may do, and what to keep](#license).
@@ -54,7 +54,7 @@ nothing is saved twice.
 The stores have an earlier version, under its earlier name: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
 [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
 
-To test version 1.0.0, take the zip, with the steps for [Google Chrome](docs/USER_GUIDE.md#install-it-in-google-chrome) or
+For the open build, version 1.0.1, take the zip, with the steps for [Google Chrome](docs/USER_GUIDE.md#install-it-in-google-chrome) or
 [Microsoft Edge](docs/USER_GUIDE.md#install-it-in-microsoft-edge).
 
 From the source:

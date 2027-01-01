@@ -7,7 +7,7 @@ authors:
   - family-names: "Chen"
     given-names: "Jake"
     affiliation: "Smart Drug Discovery Network"
-version: "1.0.0"
+version: "1.0.1"
 license: Apache-2.0
 repository-code: "https://github.com/aimed-lab/sdd-open-clipper"
 keywords:
