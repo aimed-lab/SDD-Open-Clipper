@@ -260,7 +260,7 @@ describe("what a short name stands for", () => {
   const NONE = ["get_es_data", { es_response: { hits: { hits: [] } } }];
   const same = (/** @type {string} */ s) => text(...Array(4).fill(s));
   it("finds the disease that papers mean by it, and says why", async () => {
-    const { parts } = await answer("CKD", [PAPERS, ["efetch", same("Chronic kidney\ndisease (CKD) is common.")], ["esearch db=mesh chronic", found(["68051436"])], ["esummary db=mesh", said({ 68051436: KIDNEY })], EMPTY, NONE]);
+    const { parts } = await answer("CKD", [PAPERS, ["efetch", same("We studied chronic kidney\ndisease (CKD).")], ["esearch db=mesh chronic", found(["68051436"])], ["esummary db=mesh", said({ 68051436: KIDNEY })], EMPTY, NONE]);
     expect(parts.best.items[0]).toMatchObject({ title: "Renal Insufficiency, Chronic", alias: "“CKD” is often short for chronic kidney disease.", source: "MeSH" });
   });
   it("comes before a gene that only has it for an alias, which stays below", async () => {
@@ -274,6 +274,28 @@ describe("what a short name stands for", () => {
     const drug = { molecule_chembl_id: "CHEMBL521", pref_name: "IBUPROFEN", max_phase: "4.0", molecule_type: "Small molecule", molecule_synonyms: [{ molecule_synonym: "Advil", syn_type: "TRADE_NAME" }] };
     const { parts } = await answer("Advil", [["esearch db=gene", found(["10677"])], ["esummary db=gene", said({ 10677: AVIL })], EMPTY, ["uniprot.org", { results: [] }], ["get_es_data", { es_response: { hits: { hits: [{ _source: drug }] } } }]]);
     expect(parts.best.items.map((f) => f.title)).toEqual(["Ibuprofen", "AVIL"]);
+  });
+  describe("when it's a gene's own symbol", () => {
+    const CAD = { uid: "790", name: "CAD", nomenclaturesymbol: "CAD", nomenclaturename: "carbamoyl-phosphate synthetase 2", otheraliases: "", organism: { taxid: 9606 } };
+    const CORONARY = { uid: "68003324", ds_meshterms: ["Coronary Artery Disease"], ds_scopenote: "The arteries narrow.", ds_idxlinks: [{ treenum: "C14.280" }] };
+    /** @type {any[]} */
+    const GENE = [["esearch db=gene CAD", found(["790"])], ["esummary db=gene", said({ 790: CAD })]];
+    /** @type {any[]} */
+    const REST = [["esearch db=mesh coronary", found(["68003324"])], ["esummary db=mesh", said({ 68003324: CORONARY })], EMPTY, ["uniprot.org", { results: [] }], NONE];
+    it("gives the gene first, and the disease beside it", async () => {
+      const { parts } = await answer("CAD", [...GENE, PAPERS, ["efetch", text("Coronary artery disease (CAD) is common.", ...Array(3).fill("A study of coronary artery disease (CAD)."))], ...REST]);
+      expect(parts.best).toMatchObject({ state: "done", items: [{ title: "CAD" }, { title: "Coronary Artery Disease", alias: "“CAD” is also short for coronary artery disease." }] });
+      expect(parts.best.missed).toBeUndefined();
+    });
+    it("gives the gene alone when papers mean the gene", async () => {
+      const { parts, asked } = await answer("CAD", [...GENE, PAPERS, ["efetch", same("The carbamoyl-phosphate synthetase 2 aspartate dehydrogenase (CAD).")], ...REST]);
+      expect(parts.best.items.map((f) => f.title)).toEqual(["CAD"]);
+      expect(asked.some((a) => /coronary/i.test(a.url.href))).toBe(false);
+    });
+    it("still gives the gene when the papers can't be read, and says who didn't answer", async () => {
+      const { parts } = await answer("CAD", [...GENE, PAPERS, ["efetch", () => new Response("", { status: 503 })], ...REST]);
+      expect(parts.best).toMatchObject({ state: "done", items: [{ title: "CAD" }], missed: "NCBI" });
+    });
   });
   it("needs more than two papers to say so", async () => {
     const { parts } = await answer("CKD", [PAPERS, ["efetch", text("Chronic kidney disease (CKD).", "Chronic kidney disease (CKD).")], ["esearch db=mesh chronic", found(["68051436"])], ["esummary db=mesh", said({ 68051436: KIDNEY })], EMPTY, ["uniprot.org", { results: [] }], NONE]);

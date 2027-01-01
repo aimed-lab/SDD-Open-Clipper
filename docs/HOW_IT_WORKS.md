@@ -60,6 +60,9 @@ use it, and counts what they write before it in brackets: "chronic kidney diseas
 Those words are then looked up, and that answer comes first and says why. PubMed only says what people mean by it:
 what it is still comes from the database for that kind of thing.
 
+A gene's own symbol, such as `CAD`, gives the gene first. When most of those papers mean a disease by it, here coronary
+artery disease, the disease joins it a few seconds later.
+
 The CFDE Workbench is asked first, by what its own search page asks itself. That isn't documented and may change; when it fails, that
 part of the answer says so and the rest goes on. `commonFund()` asks four things at once: how much there is of each type, the things
 by that name, projects, and gene sets. The Workbench puts the most connected things first, so only a thing whose name or synonym
