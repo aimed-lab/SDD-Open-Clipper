@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-Short answers about SDD Open Clipper 0.5.1, the version in this repository. For steps and pictures, see the [user guide](USER_GUIDE.md).
+Short answers about SDD Open Clipper 1.0.0, the version in this repository. For steps and pictures, see the [user guide](USER_GUIDE.md).
 
 * [About it](#about-it): cost, browsers, who makes it, the other Clipper
 * [Where your things are](#where-your-things-are): finding them again, other computers, backups
