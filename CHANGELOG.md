@@ -1,5 +1,11 @@
 # Changelog
 
+## Next
+
+* **Share an event in one press.** Share to the CFDE channel opens SDD Public's form for an event, filled in with its title, description, dates and place. You check it and send it, and the channel's moderators approve it. You can choose another community there. It is offered before you save, after, and in your library.
+* Everyone is asked to agree again, because pressing it gives SDD Public the event's details.
+* A page that lists several events no longer gives the dates of the first one.
+
 ## 1.0.1
 
 * When NCBI says it has too many requests, Look up waits its turn before it asks again, so it doesn't add to them.

@@ -27,10 +27,10 @@ export const CREDIT = Object.freeze({ text: "© 2026 Smart Drug Discovery Networ
 export const MADE = Object.freeze({ text: "Open source, created by Dr. Jake Chen", url: REPO });
 
 /**
- * Where a clipped event can be shared: the CFDE community's page on SDD Public. Its members add a link themselves, on the
- * page's Shelf; the Clipper only opens it. Nothing is sent there.
+ * Where an event can be shared: SDD Public's form, which the Clipper only opens, filled in, with the CFDE community
+ * chosen (`on`, its name there). The person checks it, can choose another community, and sends it.
  */
-export const CHANNEL = Object.freeze({ name: "CFDE channel", place: "SDD Public", url: "https://public.smartdrugdiscovery.org/c/cfde?tab=shelf", events: "https://public.smartdrugdiscovery.org/c/cfde?tab=manage&section=events" });
+export const CHANNEL = Object.freeze({ form: "https://public.smartdrugdiscovery.org/share/event", on: "cfde" });
 
 /**
  * Who is asking, for NCBI: it wants every program to say its name and an address it can write to before it blocks

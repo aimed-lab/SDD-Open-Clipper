@@ -33,7 +33,7 @@ const PAGES = {
     <meta name="citation_journal_title" content="Example Journal of Neuroimmunology"><meta name="citation_publication_date" content="2026/12/01">
     <meta name="description" content="Microglia gather around plaques, and need the receptor to do so."></head><body><h1>A second paper about microglia</h1></body></html>`,
   "/event": `<!doctype html><html lang="en"><head><title>Example all-hands meeting</title>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Example all-hands meeting","startDate":"2027-03-02T09:00:00-05:00","endDate":"2027-03-03T17:00:00-05:00","location":{"@type":"Place","name":"Example Hotel","address":{"addressLocality":"Rockville","addressRegion":"MD"}},"description":"Data centers meet to plan the year."}</script></head><body><h1>Example all-hands meeting</h1></body></html>`,
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Example all-hands meeting","startDate":"2027-03-02T09:00:00-05:00","endDate":"2027-03-03T17:00:00-05:00","location":[{"@type":"VirtualLocation","url":"https://example.org/join"},{"@type":"Place","name":"Example Hotel","address":{"addressLocality":"Rockville","addressRegion":"MD","addressCountry":{"@type":"Country","name":"US"}}}],"description":"Data centers meet to plan the year."}</script></head><body><h1>Example all-hands meeting</h1></body></html>`,
 };
 const server = createServer((req, res) => {
   const body = PAGES[req.url ?? ""];
@@ -49,7 +49,7 @@ cpSync(join(root, "dist", "unpacked"), ext, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(ext, "manifest.json"), "utf8"));
 writeFileSync(join(ext, "manifest.json"), JSON.stringify({ ...manifest, host_permissions: [...manifest.host_permissions, "http://127.0.0.1/*"] }));
 
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? "/usr/bin/chromium", headless: true, pipe: true, enableExtensions: [ext], args: ["--no-sandbox", "--no-first-run", "--disable-gpu"] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? "/usr/bin/chromium", headless: true, pipe: true, enableExtensions: [ext], args: ["--no-sandbox", "--no-first-run", "--disable-gpu", "--host-resolver-rules=MAP *.smartdrugdiscovery.org ~NOTFOUND"] });
 try {
   mkdirSync(shots, { recursive: true });
   const worker = await browser.waitForTarget((t) => t.type() === "service_worker" && t.url().endsWith("/background.js"), { timeout: 20_000 });
@@ -154,15 +154,35 @@ try {
   check(kept.items.length === 1, "and there when the popup is opened again");
   await clip("/event");
   check(/Mar 2 to 3, 2027/.test(await text("#figures")) && /Rockville/.test(await text("#figures")), "an event's page is read with its dates and place");
+  const form = (/** @type {string} */ box) => popup.$eval(`${box} [data-act="share"]`, (a) => Object.fromEntries(new URL(a.getAttribute("href") ?? "").searchParams));
+  const said = { on: "cfde", link: `${site}/event`, via: "clipper", title: "Example all-hands meeting", about: "Data centers meet to plan the year.", starts: "2027-03-02T09:00:00-05:00", ends: "2027-03-03T17:00:00-05:00", venue: "Example Hotel", city: "Rockville", region: "MD", mode: "mixed" };
+  const secure = "https://events.example.org/all-hands";
+  const same = (/** @type {Record<string, string>} */ a) => Object.entries(said).every(([k, v]) => a[k] === v);
+  const shared = await form("#share-page");
+  check(same(shared) && shared.country === "US", "it can be shared before it's saved, with what the page says");
+  await popup.$eval("#share-page", (e) => e.scrollIntoView({ block: "end" }));
+  await shot("11-event");
   await press("#save-btn");
   await popup.waitForSelector("#done:not([hidden])", { timeout: 10_000 });
-  await shot("11-event-saved");
-  await press("#share-done");
-  await shot("12-share");
-  await press("#share-go");
-  await sleep(500);
-  const opened = browser.targets().map((t) => t.url());
-  check(opened.some((u) => u.includes("public.smartdrugdiscovery.org/c/cfde")), "and sharing it opens the CFDE channel");
+  check(same(await form("#share-done")), "and after");
+  await shot("12-event-saved");
+  // This test's own page has no secure address, and the library keeps only those: the same event from one that has.
+  await popup.evaluate(async (link) => {
+    const { pending } = await chrome.storage.session.get("pending");
+    const { items } = await chrome.runtime.sendMessage({ type: "state" });
+    const { item: was } = await chrome.runtime.sendMessage({ type: "item", id: items.find((/** @type {any} */ i) => i.kind === "event").id });
+    await chrome.runtime.sendMessage({ type: "save", capture: { ...pending, mode: "page", kind: "event", ids: {}, title: was.title, summary: was.summary, facts: was.facts, url: link } });
+  }, secure);
+  await open();
+  await press("#tab-library");
+  await popup.evaluate(() => [...document.querySelectorAll("#list button")].find((b) => /all-hands/.test(b.textContent ?? ""))?.click());
+  await sleep(400);
+  check(same({ ...(await form("#item-share")), link: said.link }) && (await form("#item-share")).link === secure, "and from the library");
+  await shot("12-event-in-library");
+  check(!asked.some((h) => /smartdrugdiscovery/.test(h)), "SDD Public is told nothing before that");
+  await press('#item-share [data-act="share"]');
+  const opened = await browser.waitForTarget((t) => t.url().startsWith("https://public.smartdrugdiscovery.org/share/event?on=cfde&"), { timeout: 5000 }).catch(() => null);
+  check(!!opened, "pressing it opens SDD Public's form, with the CFDE channel chosen");
   await open();
   await press("#more");
   await shot("13-menu");

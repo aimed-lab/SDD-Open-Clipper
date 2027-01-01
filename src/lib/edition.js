@@ -15,8 +15,9 @@ export const VIA = "clipper";
  * Raise it when what's read, kept or sent changes: everyone is told, and asked, again (consent.js).
  * 1: what the agreement in ui/parts.js says.
  * 2: what's looked up is asked of the CFDE Workbench as well.
+ * 3: sharing an event opens SDD Public with the event's details.
  */
-export const TERMS = 2;
+export const TERMS = 3;
 
 /** The place outside every folder. */
 export const NO_FOLDER = "Your library";

@@ -317,15 +317,12 @@ button.row:hover { background: var(--hover); }
 .pick.in .tile { width: 28px; height: 28px; border-radius: 8px; }
 .sheet-text { padding: 0 8px 6px; }
 #export-part:not([hidden]) + #import-part { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
-.sheet-body.share { padding: 2px 18px 18px; }
 .sheet-body .note { margin: 4px 6px 6px; width: auto; background: var(--surface); }
 .sheet-body .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 2px 6px 0; }
 .acts > * { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 58px; padding: 8px 4px; border: 0; border-radius: 13px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); text-decoration: none; font-size: 12.5px; font-weight: 550; }
 .acts > *:hover { background: var(--hover); }
-.acts + .btn { margin: 8px 6px 0; width: auto; justify-self: stretch; }
-.share { display: grid; gap: 12px; }
-.share-what { display: grid; gap: 2px; overflow-wrap: anywhere; }
-.share-steps { display: grid; gap: 6px; margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.45; }
+.share:not([hidden]) { display: grid; gap: 6px; margin-top: 10px; justify-items: center; text-align: center; }
+.sheet-body .share { margin: 10px 6px 0; }
 .about { display: grid; gap: 8px; padding: 0 8px 8px; }
 .about .figures { margin-top: 0; }
 .about .byline { margin-top: 2px; }

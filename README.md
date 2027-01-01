@@ -41,9 +41,9 @@ patents, grants, data sets, compounds, targets, experts, vendors, skills for AI 
 identifiers, from DOI and PMID to UniProt, ChEMBL and ORCID. So the same paper from PubMed and from its journal
 is one item, and it goes in the right folder by itself.
 
-**Events.** A workshop, webinar or meeting is saved with its dates and place. **Share to the CFDE channel** copies its link and
-opens the [CFDE channel on SDD Public](https://public.smartdrugdiscovery.org/c/cfde), where you sign in, with your ORCID iD if
-you like, and add it yourself. The Clipper posts nothing.
+**Events.** A workshop, webinar or meeting is saved with its dates and place. **Share to the CFDE channel** opens a
+form on SDD Public, filled in, for the [CFDE channel](https://public.smartdrugdiscovery.org/c/cfde) or another community. You sign
+in there, with your ORCID iD if you like, check it and send it, and the moderators approve it.
 
 **Export.** Your whole library as RIS (Zotero, EndNote, Mendeley), CSV (Excel, Google Sheets) or JSON
 (everything, with your folders). The JSON file can be read back in, in another browser or after a new install, and

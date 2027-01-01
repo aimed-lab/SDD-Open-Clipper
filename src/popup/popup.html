@@ -144,6 +144,8 @@
           </label>
           <button id="pick-page" class="btn quiet small" type="button" hidden>Save the page itself instead</button>
 
+          <div id="share-page" class="share" hidden></div>
+
           <div class="dock">
             <p id="save-error" class="notice bad" role="alert" hidden></p>
             <button id="save-btn" class="btn solid wide" type="submit"><span id="save-label">Save</span></button>
@@ -157,7 +159,7 @@
             <button id="see-library" class="btn solid" type="button">See your library</button>
             <button id="undo" class="btn line" type="button">Undo</button>
           </div>
-          <button id="share-done" class="btn line wide" type="button" aria-haspopup="dialog" hidden><span>Share to the CFDE channel</span></button>
+          <div id="share-done" class="share" hidden></div>
           <div id="tip" class="tip" hidden>
             <span id="tip-icon"></span>
             <p><strong>Keep it one click away.</strong> Press the puzzle piece in the toolbar, then <span id="tip-pin">the pin</span> beside SDD Open Clipper.</p>
@@ -250,26 +252,7 @@
           <button type="button" id="item-move"><span>Move</span></button>
           <button type="button" id="item-remove" class="danger"><span>Remove</span></button>
         </div>
-        <button id="item-share" class="btn line wide" type="button" aria-haspopup="dialog" hidden><span>Share to the CFDE channel</span></button>
-      </div>
-    </dialog>
-
-    <!-- An event, shared with the CFDE community -->
-    <dialog id="share-sheet" class="sheet" aria-labelledby="share-title">
-      <div class="sheet-top">
-        <h2 id="share-title">Share to the CFDE channel</h2>
-        <button type="button" class="icon-btn" data-close title="Close"><span class="sr">Close</span></button>
-      </div>
-      <div class="sheet-body share">
-        <div class="share-what"><strong id="share-name"></strong><span id="share-when" class="byline"></span></div>
-        <ol class="share-steps">
-          <li>Press the button below. It copies the event’s link and opens the channel’s Shelf on SDD Public.</li>
-          <li>Sign in there, with your ORCID iD if you like, and join the channel.</li>
-          <li>Press “Add a file or web link”, paste the link, choose who sees it, and press “Share it”.</li>
-        </ol>
-        <button id="share-go" type="button" class="btn solid wide"><span>Copy link and open the channel</span></button>
-        <button id="share-text" type="button" class="btn line wide"><span>Copy the details as text</span></button>
-        <p class="fine">You share it yourself: the Clipper posts nothing and tells the channel nothing. Do you moderate the channel? You can add it to the <a id="share-events" target="_blank" rel="noopener noreferrer">channel’s events</a> instead.</p>
+        <div id="item-share" class="share" hidden></div>
       </div>
     </dialog>
 

@@ -40,9 +40,12 @@ This page is about the extension as it is in this repository. Someone else's ver
 
 ## What it sends besides
 
-* Nothing. No browsing history, no analytics, no advertising, no selling or transferring data.
-* When you press Share to the CFDE channel on an event, it copies the event's link and opens the channel on SDD Public in
-  a new tab. What you post there, you post yourself, under SDD Public's own privacy policy.
+* When you press Share to the CFDE channel on an event, a form on SDD Public (public.smartdrugdiscovery.org) opens in a new
+  tab, filled in. SDD Public gets the event's address, title, description, dates and place, and that it came from the
+  Clipper. Codes in the address that say who opened the event's page, or from which mailing, are taken out first, and your note isn't
+  included. A community gets the event only when you send the form there, signed in. Its moderators then see your SDD
+  name. SDD Public's own privacy policy applies there.
+* Nothing else. No browsing history, no analytics, no advertising, no selling or transferring data.
 * Pictures it shows you (a cover picture, a site's icon) are loaded from the sites they are on, as your browser
   loads any picture. Those sites aren't told which page or extension asked for them.
 

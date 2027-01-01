@@ -36,6 +36,10 @@ import { skillAt } from "./skills.js";
  * @property {string} [publisher]
  * @property {string} [duration]
  * @property {Record<string, number>} [stats]
+ * @property {string} [start]   an event's, as the page writes them
+ * @property {string} [end]
+ * @property {string} [place]
+ * @property {import("./event.js").EventParts} [event]
  *
  * @typedef {Record<string, string>} Ids  identifier name → value (doi, pmid, nct, uniprot, …)
  *
