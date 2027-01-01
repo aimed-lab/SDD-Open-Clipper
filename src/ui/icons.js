@@ -6,6 +6,8 @@
 // path data: the popup, the welcome page and the note in the page build them from it (nothing is
 // loaded, and nothing goes through innerHTML).
 
+import { MORE_ICONS } from "../lib/edition.js";
+
 /** @type {Readonly<Record<string, readonly string[]>>} */
 export const ICONS = Object.freeze({
   // --- Types ---
@@ -63,6 +65,7 @@ export const ICONS = Object.freeze({
   puzzle: ["M9.5 5.5a2 2 0 1 1 4 0V7H18v4.5h-1.2a2 2 0 1 0 0 4H18V20h-4.5v-1.3a2 2 0 1 0-4 0V20H5v-4.5h1.2a2 2 0 1 0 0-4H5V7h4.5Z"],
   more: ["M5.5 12v.01", "M12 12v.01", "M18.5 12v.01"],
   mouse: ["M12 3.5a5.5 5.5 0 0 1 5.5 5.5v6a5.5 5.5 0 0 1-11 0V9A5.5 5.5 0 0 1 12 3.5Z", "M12 3.5V10", "M6.5 10h11"],
+  ...MORE_ICONS,
 });
 
 const NS = "http://www.w3.org/2000/svg";

@@ -39,9 +39,6 @@ const HUE_OF = Object.freeze({
   project: "moss", skill: "violet", tool: "indigo",
 });
 
-/** The colour of each folder clips go in (HOMES in lib/types.js). @type {Readonly<Record<string, string>>} */
-const HOME_HUE = Object.freeze({ research: "green", drugs: "jade", targets: "sky", people: "plum", suppliers: "violet", projects: "moss", tools: "indigo" });
-
 /** @param {string} kind @returns {Hue & { icon: string }} */
 export function lookOf(kind) {
   const k = canonicalKind(kind);
@@ -50,8 +47,8 @@ export function lookOf(kind) {
 
 /** A folder's colour: by name for the ones clips go in, else a quiet one. @param {{ name: string } | null | undefined} f @returns {Hue} */
 export function folderLook(f) {
-  const home = Object.keys(HOMES).find((s) => HOMES[s].folder.toLowerCase() === f?.name?.trim().toLowerCase());
-  return HUES[HOME_HUE[home ?? ""] ?? "stone"];
+  const home = Object.values(HOMES).find((x) => x.folder.toLowerCase() === f?.name?.trim().toLowerCase());
+  return HUES[home?.hue ?? "stone"];
 }
 
 /**

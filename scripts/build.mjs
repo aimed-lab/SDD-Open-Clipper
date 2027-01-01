@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Builds the extension:
 //   dist/unpacked/                   load this in chrome://extensions (Developer mode, then Load unpacked)
-//   dist/sdd-open-clipper-<v>.zip    the same files, packed
+//   dist/sdd-open-clipper-<v>-open.zip   the same files, packed
 // No bundler: the files run as they are (ES modules), so what's packed is the source.
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -32,7 +32,7 @@ const files = [];
 
 const entries = [...files.map((p) => ({ name: relative(src, p).split(sep).join("/"), data: readFileSync(p) })), ...LEGAL.map((name) => ({ name, data: readFileSync(join(root, name)) }))];
 
-const zipPath = join(dist, `sdd-open-clipper-${manifest.version}.zip`);
+const zipPath = join(dist, `sdd-open-clipper-${manifest.version}-open.zip`);
 writeFileSync(zipPath, zip(entries));
 const sha = createHash("sha256").update(readFileSync(zipPath)).digest("hex");
 console.log("dist/unpacked");

@@ -128,7 +128,7 @@ export async function captureTab(tab, hint = {}) {
     skills: on.list,
   };
   const { reason } = d.kind === "skill" ? d : { reason: "Skill for AI agents" };
-  const own = on.self;
+  const own = d.ids.own ? null : on.self;
   const same = !!picked && !!own && picked.name === own.name;
   // A whole skill highlighted is the skill, not a passage.
   if (picked) return { ...s, mode: "page", quote: "", kind: "skill", reason, own: asSkill(s, same ? own : picked) };

@@ -1,0 +1,45 @@
+# A merge to main that raises the version is a release: this tests it once more, tags it and puts the zip on the
+# releases page. A merge that doesn't raise the version releases nothing.
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  raised:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: v
+        run: |
+          of() { node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version'; }
+          now=$(of < src/manifest.json)
+          was=$(git show HEAD^:src/manifest.json | of)
+          if [ "$now" != "$was" ]; then echo "version=$now" >> "$GITHUB_OUTPUT"; fi
+  release:
+    needs: raised
+    if: needs.raised.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.raised.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/leaks.mjs
+      - run: npm run check
+      - run: |
+          awk -v v="## $VERSION" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          (cd dist && sha256sum "sdd-open-clipper-$VERSION-open.zip") >> notes.md
+          gh release create "v$VERSION" "dist/sdd-open-clipper-$VERSION-open.zip" --target "$GITHUB_SHA" --title "SDD Open Clipper $VERSION" --notes-file notes.md

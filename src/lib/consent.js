@@ -5,14 +5,8 @@
 // waits for "Agree and start". The Chrome Web Store asks for this inside the extension (a listing or a
 // privacy policy alone doesn't count): https://developer.chrome.com/docs/webstore/program-policies/user-data-faq
 
+import { TERMS } from "./edition.js";
 import { getLocal, setLocal } from "./store.js";
-
-/**
- * Raise it when what's read, kept or sent changes: everyone is told, and asked, again.
- * 1: what the agreement in ui/parts.js says.
- * 2: what's looked up is asked of the CFDE Workbench as well.
- */
-export const TERMS = 2;
 
 const said = async () => (await getLocal("agreed", { v: 0 })).v;
 

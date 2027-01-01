@@ -5,6 +5,7 @@
 * When NCBI says it has too many requests, Look up waits its turn before it asks again, so it doesn't add to them.
 * The window for sharing an event has room around its text.
 * The code for signing in to an account, which was switched off, is gone. The Clipper works as before, without an account.
+* The open build says "open build" in the browser's list of extensions and in its menu, so it can be told from the one in the stores.
 
 ## 1.0.0
 

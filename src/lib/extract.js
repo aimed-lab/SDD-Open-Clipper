@@ -519,7 +519,7 @@ export function linkWords(href) {
  * saved and where, with Undo and Open. Shadow DOM, so the page's styles neither change it nor see
  * it. It leaves by itself, and waits while the pointer or the focus is on it. Like extractPage, it
  * must stand alone: its words, colour and icon come in `n`.
- * @param {{ title: string, text: string, hint: string, ok: boolean, solid: string, paths: string[], undo: { id: string, evidence: string | null } | null, open: boolean }} n
+ * @param {{ title: string, text: string, hint: string, ok: boolean, solid: string, paths: string[], undo: { id: string, evidence: string | null } | null, open: { label: string, folder?: string } | null }} n
  */
 export function showToast(n) {
   const id = "clipper-toast";
@@ -598,8 +598,8 @@ export function showToast(n) {
     );
   if (n.open)
     acts.push(
-      button("Open your library", () => {
-        void chrome.runtime.sendMessage({ type: "openLibrary" }).catch(() => null);
+      button(n.open.label, () => {
+        void chrome.runtime.sendMessage({ type: "openLibrary", folder: n.open?.folder }).catch(() => null);
         leave();
       }),
     );

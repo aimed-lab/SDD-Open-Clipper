@@ -50,7 +50,9 @@ const itemLite = (i) => ({
   ...grows(i.kind, i.data),
 });
 
-/** @param {import("./queue.js").Entry[]} entries @returns {Library} */
+/** One thing kept, as a file is made from it and read back into it (export.js, import.js). @typedef {import("./queue.js").Entry} Kept */
+
+/** @param {Kept[]} entries @returns {Library} */
 export function libraryOf(entries) {
   /** @type {Library} */
   const out = { folders: {}, items: {} };

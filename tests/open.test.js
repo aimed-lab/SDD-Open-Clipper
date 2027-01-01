@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CREDIT, MADE } from "../src/lib/about.js";
 import { SOURCES } from "../src/lib/lookup.js";
+import { leaksIn } from "../scripts/leaks.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (/** @type {string} */ f) => readFileSync(new URL(f, root), "utf8");
@@ -31,6 +32,8 @@ describe("the extension", () => {
   it("has one version number", () => {
     const lock = JSON.parse(read("package-lock.json"));
     expect([JSON.parse(read("package.json")).version, lock.version, /^version: "(.+)"$/m.exec(read("CITATION.cff"))?.[1]]).toEqual(Array(3).fill(manifest.version));
+    // Whoever has the store's version too can tell which is which, in the browser's list as well.
+    expect([manifest.version_name, manifest.name]).toEqual([`${manifest.version} (open build)`, "SDD Open Clipper (open build)"]);
   });
 });
 
@@ -49,13 +52,7 @@ describe("the repository", () => {
   });
 
   it("holds no key, secret or address of a person", () => {
-    const never = /-----BEGIN|\bMII[A-Za-z0-9+/]{40,}|\bAKIA[A-Z0-9]{16}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bAIza[\w-]{30,}|\beyJ[\w-]{20,}\.[\w-]{10,}|launchWebAuthFlow\(|chromiumapp\.org/;
-    const email = /[\w.+-]+@(?!(?:[\w-]+\.)*example\.(?:org|com|edu)\b)[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi;
-    for (const f of texts) {
-      if (f === "tests/open.test.js") continue;
-      expect(read(f), f).not.toMatch(never);
-      expect((read(f).match(email) ?? []).filter((a) => a !== "smartdrugdiscovery@gmail.com"), f).toEqual([]);
-    }
+    expect(texts.flatMap((f) => leaksIn(f, read(f)))).toEqual([]);
     expect(files.filter((f) => /\.(pem|crx|key|env)$/.test(f))).toEqual([]);
   });
 });
