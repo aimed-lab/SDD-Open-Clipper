@@ -3,6 +3,7 @@
 ## Not released yet
 
 * Short names that no database lists, such as CKD, NSCLC and MTX, are read from the papers that spell them out.
+* A gene's symbol that is also short for a disease, such as CAD, PAH and DMD, gives both, the gene first.
 * A name that ends a protein's longer name, such as survivin, finds that protein.
 * A drug's trade name comes before a gene that only has it as an alias.
 * When NCBI or UniProt doesn't answer, it says so instead of "Nothing found".
