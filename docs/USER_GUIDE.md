@@ -2,7 +2,7 @@
 
 How to install SDD Open Clipper, look things up, save them, and take them with you. For a question, see the [FAQ](FAQ.md).
 
-This guide is for version 0.5.1, the one in this repository. The pictures show sample data.
+This guide is for version 1.0.0, the one in this repository. The pictures show sample data.
 
 * [Install it](#install-it), [update it](#update-it), [remove it](#remove-it)
 * [Look something up](#look-something-up)
