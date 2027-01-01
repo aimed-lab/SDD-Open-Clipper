@@ -14,23 +14,38 @@ This guide is for version 1.0.0, the one in this repository. The pictures show s
 
 ## Install it
 
-You need Chrome, Edge or another Chromium browser, version 116 or later, on a computer. It isn't in a store, so you load it from a
-folder.
+You need Chrome, Edge or another Chromium browser, version 116 or later, on a computer.
 
-### From a zip
+This guide is about version 1.0.0, a test version that you load from a folder. The [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
+and [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
+have an earlier version, still named SDD Clipper.
 
-Look at the [Releases page](https://github.com/aimed-lab/sdd-open-clipper/releases). If there is a zip whose name starts with
-`sdd-open-clipper`, take that one. The "Source code" files there are for programmers. If the page is empty, [build it](#from-the-source).
+### Install it in Google Chrome
 
-1. **Unpack the zip.** Windows: right-click it and choose **Extract All**. Mac: double-click it. Put the folder where it can stay,
+1. **[Download the zip](https://github.com/aimed-lab/SDD-Open-Clipper/releases/download/v1.0.0-test.1/sdd-open-clipper-1.0.0.zip)**, `sdd-open-clipper-1.0.0.zip`. It's a test version.
+2. **Unpack it.** Windows: right-click it and choose **Extract All**. Mac: double-click it. Put the folder where it can stay,
    such as Documents. If you move, rename or delete it later, the Clipper stops working.
-2. **Open the extensions page.** Type `chrome://extensions` in the address bar, or `edge://extensions` in Edge, and press
-   <kbd>Enter</kbd>.
-3. **Turn on Developer mode**, a switch on that page. Browsers ask for it when an extension doesn't come from their store. Leave it on
+3. **Open the extensions page.** Type `chrome://extensions` in the address bar and press <kbd>Enter</kbd>.
+4. **Turn on Developer mode**, a switch on that page. Google Chrome asks for it when an extension doesn't come from a store. Leave it on
    while you use the Clipper. Load only extensions from people you trust.
-4. **Press Load unpacked** and choose the folder from step 1. It is the one with a file called `manifest.json` in it.
-5. A welcome page opens. Read **Before you start**, then press **Agree and start** if you agree. Until you do, it reads nothing.
-6. **Pin it.** Press the puzzle piece at the top of the browser, then the pin beside SDD Open Clipper. In Edge the pin can be an eye.
+5. **Press Load unpacked** and choose the folder from step 2. It is the one with a file called `manifest.json` in it.
+6. A welcome page opens. Read **Before you start**, then press **Agree and start** if you agree. Until you do, it reads nothing.
+7. **Pin it.** Press the puzzle piece at the top of the browser, then the pin beside SDD Open Clipper.
+
+### Install it in Microsoft Edge
+
+1. **[Download the zip](https://github.com/aimed-lab/SDD-Open-Clipper/releases/download/v1.0.0-test.1/sdd-open-clipper-1.0.0.zip)**, `sdd-open-clipper-1.0.0.zip`. It's a test version.
+2. **Unpack it.** Windows: right-click it and choose **Extract All**. Mac: double-click it. Put the folder where it can stay,
+   such as Documents. If you move, rename or delete it later, the Clipper stops working.
+3. **Open the extensions page.** Type `edge://extensions` in the address bar and press <kbd>Enter</kbd>.
+4. **Turn on Developer mode**, a switch on that page. Microsoft Edge asks for it when an extension doesn't come from a store. Leave it on
+   while you use the Clipper. Load only extensions from people you trust.
+5. **Press Load unpacked** and choose the folder from step 2. It is the one with a file called `manifest.json` in it.
+6. A welcome page opens. Read **Before you start**, then press **Agree and start** if you agree. Until you do, it reads nothing.
+7. **Pin it.** Press the puzzle piece at the top of the browser, then the pin, which can look like an eye, beside SDD Open Clipper.
+
+The same zip works in both. Every version is on the [Releases page](https://github.com/aimed-lab/sdd-open-clipper/releases). The
+"Source code" files there are for programmers. In the zip, `LICENSE` and `NOTICE` say what you may do with it, and who to credit.
 
 ### From the source
 
@@ -41,7 +56,7 @@ npm ci
 npm run build
 ```
 
-Then follow the steps above from step 2, and choose the folder `dist/unpacked`.
+Then follow the steps for your browser from step 3, and choose the folder `dist/unpacked`.
 
 ## Update it
 

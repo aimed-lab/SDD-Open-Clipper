@@ -7,7 +7,17 @@ Common Fund Data Ecosystem (CFDE). Look up a gene,
 protein, drug, disease, variant, assay, paper or trial without leaving the page you're on, save what you find, and
 take it with you to Zotero, EndNote or a spreadsheet.
 
-No account. No server. No tracking. What you save stays in your browser.
+Version 1.0.0 has no account, no server and no tracking. What you save stays in your browser.
+
+[![Get it for Google Chrome](assets/get-chrome.svg)](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
+[![Get it for Microsoft Edge](assets/get-edge.svg)](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
+
+The buttons open the browsers' stores. There it still has its earlier name, SDD Clipper, and an earlier version: 0.5.2 for Chrome and
+0.5.1 for Edge. That version has an optional SDD account and [its own privacy notice](https://clipper.smartdrugdiscovery.org/privacy).
+This page is about version 1.0.0, which you can [try as a test version](docs/USER_GUIDE.md#install-it).
+
+© 2026 [Smart Drug Discovery Network](https://www.smartdrugdiscovery.org). The code here: [Apache License 2.0](LICENSE), with the credit in
+[NOTICE](NOTICE). This page and the guides: [CC BY 4.0](docs/LICENSE). [What you may do, and what to keep](#license).
 
 ## What it does
 
@@ -41,7 +51,13 @@ nothing is saved twice.
 
 ## Install
 
-It isn't in a store. From the source:
+The stores have an earlier version, under its earlier name: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
+[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
+
+To test version 1.0.0, take the zip, with the steps for [Google Chrome](docs/USER_GUIDE.md#install-it-in-google-chrome) or
+[Microsoft Edge](docs/USER_GUIDE.md#install-it-in-microsoft-edge).
+
+From the source:
 
 ```sh
 npm ci
@@ -51,11 +67,7 @@ npm run build
 Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, press **Load unpacked** and
 choose `dist/unpacked`. You need Node.js 22.12 or later to build it.
 
-The [user guide](docs/USER_GUIDE.md#install-it) has each step, how to install from a zip when there is one on the
-[Releases page](https://github.com/aimed-lab/sdd-open-clipper/releases), and how to update without losing your library.
-
-Prefer one from the store, with an account that syncs your library between computers? That's the
-[SDD Clipper](https://clipper.smartdrugdiscovery.org/), by the same people.
+The [user guide](docs/USER_GUIDE.md#update-it) also says how to update without losing your library.
 
 ## Help
 
@@ -106,6 +118,9 @@ changed, first change its name, description and icons (`src/manifest.json`, `src
 
 The answers belong to the databases they come from, under their own terms. None of their data is in this
 repository. SDD Open Clipper isn't made or endorsed by the NIH, the CFDE or any of those databases.
+
+Google Chrome is a trademark of Google LLC, and Microsoft Edge of the Microsoft group of companies. Neither company made or
+endorsed SDD Open Clipper.
 
 The copyright in the code is held by Medeolinx, LLC ([NOTICE](NOTICE)).
 
