@@ -1,6 +1,6 @@
 {
   "name": "sdd-open-clipper",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "description": "SDD Open Clipper: a browser extension for biomedical research. It looks things up in public databases and saves what you find.",
   "license": "Apache-2.0",
