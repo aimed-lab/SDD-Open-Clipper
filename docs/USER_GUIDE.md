@@ -14,8 +14,11 @@ This guide is for version 1.0.0, the one in this repository. The pictures show s
 
 ## Install it
 
-You need Chrome, Edge or another Chromium browser, version 116 or later, on a computer. It isn't in a store, so you load it from a
-folder.
+You need Chrome, Edge or another Chromium browser, version 116 or later, on a computer.
+
+This guide is about version 1.0.0, a test version that you load from a folder. The [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
+and [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
+have an earlier version, still named SDD Clipper.
 
 ### Install it in Google Chrome
 

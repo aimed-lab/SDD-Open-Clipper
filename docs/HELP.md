@@ -8,7 +8,7 @@ page says what differs, and where this one's own guide is.
 
 | On the shared page | In SDD Open Clipper |
 | --- | --- |
-| Add to Chrome, Add to Edge | Those install the official one. For this one, see [Install it](USER_GUIDE.md#install-it). |
+| Add to Chrome, Add to Edge | Those install the earlier version in the stores. For version 1.0.0, see [Install it](USER_GUIDE.md#install-it). |
 | An SDD account, and your library on other computers | There is no account. Export the library as JSON and read it back in on the other computer. |
 | SDD Library, and clips that say Waiting | Everything is in your browser at once, so nothing waits. |
 | The small SDD icon, links to SDD Connect, the list of SDD apps | Not in this one. |

@@ -9,12 +9,14 @@ take it with you to Zotero, EndNote or a spreadsheet.
 
 No account. No server. No tracking. What you save stays in your browser.
 
-[![Get it for Google Chrome](assets/get-chrome.svg)](docs/USER_GUIDE.md#install-it-in-google-chrome)
-[![Get it for Microsoft Edge](assets/get-edge.svg)](docs/USER_GUIDE.md#install-it-in-microsoft-edge)
+[![Get it for Google Chrome](assets/get-chrome.svg)](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
+[![Get it for Microsoft Edge](assets/get-edge.svg)](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
 
-Each button gives you the download and the steps for that browser. It's a test version, and it isn't in the browsers' stores.
+The buttons open the browsers' stores. There it still has its earlier name, SDD Clipper, and an earlier version: 0.5.2 for Chrome and
+0.5.1 for Edge. That version has an optional SDD account and [its own privacy notice](https://clipper.smartdrugdiscovery.org/privacy).
+This page is about version 1.0.0, which you can [try as a test version](docs/USER_GUIDE.md#install-it).
 
-© 2026 [Smart Drug Discovery Network](https://www.smartdrugdiscovery.org). Code: [Apache License 2.0](LICENSE), with the credit in
+© 2026 [Smart Drug Discovery Network](https://www.smartdrugdiscovery.org). The code here: [Apache License 2.0](LICENSE), with the credit in
 [NOTICE](NOTICE). This page and the guides: [CC BY 4.0](docs/LICENSE). [What you may do, and what to keep](#license).
 
 ## What it does
@@ -49,8 +51,11 @@ nothing is saved twice.
 
 ## Install
 
-Most people: take the zip, with the steps for [Google Chrome](docs/USER_GUIDE.md#install-it-in-google-chrome) or
-[Microsoft Edge](docs/USER_GUIDE.md#install-it-in-microsoft-edge). It isn't in a store.
+The stores have an earlier version, under its earlier name: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
+[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
+
+To test version 1.0.0, take the zip, with the steps for [Google Chrome](docs/USER_GUIDE.md#install-it-in-google-chrome) or
+[Microsoft Edge](docs/USER_GUIDE.md#install-it-in-microsoft-edge).
 
 From the source:
 
@@ -63,11 +68,6 @@ Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**,
 choose `dist/unpacked`. You need Node.js 22.12 or later to build it.
 
 The [user guide](docs/USER_GUIDE.md#update-it) also says how to update without losing your library.
-
-Prefer one from the store, with an account that syncs your library between computers? That's the
-[SDD Clipper](https://clipper.smartdrugdiscovery.org/), another extension by the same people: in the
-[Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd) and in
-[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
 
 ## Help
 

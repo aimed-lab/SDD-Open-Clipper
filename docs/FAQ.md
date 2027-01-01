@@ -30,7 +30,9 @@ Chrome, Edge and other Chromium browsers, version 116 or later, on a computer. I
 
 ### Is it in the Chrome or Edge store?
 
-No. You [load it from a folder](USER_GUIDE.md#install-it). What the stores have is the SDD Clipper, which is another extension.
+An earlier version is, still named SDD Clipper: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
+[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
+Version 1.0.0 is a test version that you [load from a folder](USER_GUIDE.md#install-it).
 
 ### How is it different from the SDD Clipper?
 
