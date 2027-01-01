@@ -1,12 +1,13 @@
 # Changelog
 
-## Not released yet
+## 1.0.0
 
 * Look up searches the CFDE Workbench first: what the NIH Common Fund programs have on a gene, a disease, a drug or a topic. This needs a permission for cfde.cloud, and everyone is asked to agree again.
 * Events are saved with their dates and place, also from Zoom, Cvent, Teams and organizations' own pages, and can be shared to the CFDE channel on SDD Public.
 * Pages of the CFDE Workbench are known for what they are: genes, diseases, compounds, gene sets and projects.
 * In the version SDD releases, you can sign in with ORCID to keep a copy of your library in your SDD Library. Everyone is asked to agree again there.
 * The Clipper says who created it, Dr. Jake Chen, and that it is open source.
+* A user guide and an FAQ, in `docs/`.
 * Short names that no database lists, such as CKD, NSCLC and MTX, are read from the papers that spell them out.
 * A gene's symbol that is also short for a disease, such as CAD, PAH and DMD, gives both, the gene first.
 * A name that ends a protein's longer name, such as survivin, finds that protein.

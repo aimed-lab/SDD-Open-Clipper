@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SDD Open Clipper",
   "short_name": "Open Clipper",
-  "version": "0.5.1",
+  "version": "1.0.0",
   "description": "Search CFDE and other public data for genes, drugs, diseases and papers, and save what you find. Open source, no tracking.",
   "homepage_url": "https://github.com/aimed-lab/sdd-open-clipper",
   "minimum_chrome_version": "116",

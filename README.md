@@ -52,13 +52,19 @@ npm run build
 Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, press **Load unpacked** and
 choose `dist/unpacked`. You need Node.js 22.12 or later to build it.
 
+The [user guide](docs/USER_GUIDE.md#install-it) has each step, how to install from a zip when there is one on the
+[Releases page](https://github.com/aimed-lab/sdd-open-clipper/releases), and how to update without losing your library.
+
 Prefer one from the store, with an account that syncs your library between computers? That's the
 [SDD Clipper](https://clipper.smartdrugdiscovery.org/), by the same people.
 
 ## Help
 
-Both Clippers share one page: [clipper.smartdrugdiscovery.org/support](https://clipper.smartdrugdiscovery.org/support). It is written for
-the official one, so [docs/HELP.md](docs/HELP.md) has the same answers for this one, and says what differs.
+* **[User guide](docs/USER_GUIDE.md):** install it, look things up, save, share an event, export.
+* **[FAQ](docs/FAQ.md):** where your things are kept, accounts and ORCID, privacy, and what to do when something doesn't work.
+
+The Help button in the Clipper opens [a page it shares with the official one](https://clipper.smartdrugdiscovery.org/support).
+[What differs](docs/HELP.md) is short.
 
 ## What it can see
 
