@@ -1,6 +1,7 @@
 {
   "name": "your SDD Library",
   "signIn": "Sign in with ORCID",
+  "first": "New to SDD? After you confirm your email, come back to the sign-in window.",
   "issuer": "https://auth.smartdrugdiscovery.org/realms/sdd",
   "clientId": "",
   "idp": "orcid",

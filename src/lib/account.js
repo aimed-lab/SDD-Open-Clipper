@@ -18,6 +18,7 @@ import { exclusive, getLocal, getSession, removeSession, setLocal, setSession } 
  * @typedef {object} AccountConfig
  * @property {string} name      what people know the library there as: "your SDD library"
  * @property {string} signIn    the button: "Sign in with ORCID"
+ * @property {string} first     what to know the first time, beside the button
  * @property {string} issuer    the OpenID Connect issuer (Keycloak)
  * @property {string} clientId  a public client there, whose redirect address is this extension's own
  * @property {string} idp       the identity provider to go straight to
@@ -25,7 +26,7 @@ import { exclusive, getLocal, getSession, removeSession, setLocal, setSession } 
  * @property {string} api       where changes are sent
  * @property {string} app       what this app is called there
  * @property {string} open      the page that shows the library
- * @typedef {{ on: boolean, name?: string, signIn?: string, open?: string, who?: string | null, ended?: boolean, waiting?: number, problem?: string | null }} AccountState
+ * @typedef {{ on: boolean, name?: string, signIn?: string, first?: string, open?: string, who?: string | null, ended?: boolean, waiting?: number, problem?: string | null }} AccountState
  */
 
 /** @type {AccountConfig | null} */
@@ -68,7 +69,13 @@ async function keep(c, t) {
 /** Opens the account's own sign-in page; done when the person is signed in. Runs in the background: the popup closes. */
 export async function signIn() {
   if (!cfg) return;
-  const c = cfg;
+  // Someone new confirms their e-mail address in another tab, and the sign-in they began ends there, with the account
+  // ready. Beginning again, once, finishes it with nothing to type.
+  if ((await ask(cfg)) === "again" && (await ask(cfg)) === "again") throw new Error("Sign-in didn't finish. Try again.");
+}
+
+/** One sign-in, from its page to the tokens. @param {AccountConfig} c @returns {Promise<"done" | "again">} */
+async function ask(c) {
   const redirect = chrome.identity.getRedirectURL();
   const [verifier, state] = [random(), random()];
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
@@ -76,9 +83,11 @@ export async function signIn() {
   const back = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
   const said = new URL(back ?? redirect).searchParams;
   const code = said.get("code");
+  if (said.get("state") === state && said.get("error") === "temporarily_unavailable" && said.get("error_description") === "authentication_expired") return "again";
   if (said.get("state") !== state || !code) throw new Error("Sign-in didn't finish. Try again.");
   const t = await tokens(c, { grant_type: "authorization_code", code, redirect_uri: redirect, code_verifier: verifier });
   await exclusive("account", () => keep(c, t));
+  return "done";
 }
 
 /** Ends the sign-in, here and there. What was copied stays in the account, and the library stays here. */
@@ -139,5 +148,5 @@ export async function accountState() {
   if (!cfg) return { on: false };
   const had = await getLocal(KEPT, /** @type {any} */ (null));
   const sent = new Set(had?.sent ?? []);
-  return { on: true, name: cfg.name, signIn: cfg.signIn, open: cfg.open, who: had?.refresh ? had.name : null, ended: !!had && !had.refresh && !!had.name, waiting: (await all()).filter((e) => e.op.op === "item.add" && !sent.has(e.op.key)).length, problem: had?.problem ?? null };
+  return { on: true, name: cfg.name, signIn: cfg.signIn, first: cfg.first, open: cfg.open, who: had?.refresh ? had.name : null, ended: !!had && !had.refresh && !!had.name, waiting: (await all()).filter((e) => e.op.op === "item.add" && !sent.has(e.op.key)).length, problem: had?.problem ?? null };
 }

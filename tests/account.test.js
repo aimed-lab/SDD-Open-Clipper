@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { aboutWith, accountFrom, withAccount } from "../scripts/account.mjs";
 
-const ACCOUNT = { name: "your library", signIn: "Sign in with ORCID", issuer: "https://id.example.org/realms/x", clientId: "clipper", idp: "orcid", scope: "openid offline_access", api: "https://api.example.org", app: "clipper", open: "https://api.example.org/library" };
+const ACCOUNT = { name: "your library", signIn: "Sign in with ORCID", first: "New here? Come back to the sign-in window.", issuer: "https://id.example.org/realms/x", clientId: "clipper", idp: "orcid", scope: "openid offline_access", api: "https://api.example.org", app: "clipper", open: "https://api.example.org/library" };
 vi.mock("../src/lib/about.js", async (real) => ({ ...(await real()), ACCOUNT }));
 const { accountState, send, signIn, signOut } = await import("../src/lib/account.js");
 
@@ -17,6 +17,10 @@ let calls;
 /** @type {(ops: any[]) => any} */
 let answer;
 let opened = "";
+/** What the sign-in page answers before it gives a code. @type {string[]} */
+let refusals;
+/** @type {string[]} */
+let states;
 let tamper = false;
 /** @type {object} */
 let named;
@@ -27,6 +31,8 @@ beforeEach(() => {
   calls = [];
   answer = (ops) => ops.map((o) => ({ key: o.key, status: "applied" }));
   tamper = false;
+  refusals = [];
+  states = [];
   named = { name: "Ana", preferred_username: "ana@example.org" };
   local = { outbox: [entry("a"), entry("b")] };
   /** @type {Record<string, any>} */
@@ -36,7 +42,12 @@ beforeEach(() => {
     storage: { local: area(local), session: area(session) },
     identity: {
       getRedirectURL: () => "https://ext.example.org/",
-      launchWebAuthFlow: async (/** @type {{ url: string }} */ { url }) => ((opened = url), `https://ext.example.org/?code=c&state=${tamper ? "other" : new URL(url).searchParams.get("state")}`),
+      launchWebAuthFlow: async (/** @type {{ url: string }} */ { url }) => {
+        opened = url;
+        const state = String(new URL(url).searchParams.get("state"));
+        states.push(state);
+        return `https://ext.example.org/?${refusals.shift() ?? "code=c"}&state=${tamper ? "other" : state}`;
+      },
     },
   });
   vi.stubGlobal("fetch", async (/** @type {string} */ url, /** @type {any} */ init) => {
@@ -59,6 +70,23 @@ describe("an account", () => {
     expect(hash).toBe(q.get("code_challenge"));
     expect(Object.keys(calls[0].body)).not.toContain("client_secret");
     expect(await accountState()).toMatchObject({ on: true, who: "Ana", waiting: 2 });
+  });
+
+  it("begins again once, by itself, when someone new confirmed their address in another tab", async () => {
+    const expired = "error=temporarily_unavailable&error_description=authentication_expired";
+    refusals = [expired];
+    await signIn();
+    expect(new Set(states).size).toBe(2);
+    expect((await accountState()).who).toBe("Ana");
+    for (const [answers, asked] of /** @type {[string[], number][]} */ ([[[expired, expired, expired], 2], [["error=access_denied"], 1], [["error=temporarily_unavailable"], 1]])) {
+      refusals = [...answers];
+      states = [];
+      await expect(signIn()).rejects.toThrow("Try again");
+      expect(states).toHaveLength(asked);
+    }
+    [tamper, refusals, states] = [true, [expired], []];
+    await expect(signIn()).rejects.toThrow("Try again");
+    expect(states).toHaveLength(1);
   });
 
   it("keeps no user name, which can be an e-mail address", async () => {

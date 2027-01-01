@@ -10,6 +10,8 @@ library, and what they save is also copied to their account.
 ## What it does when it's on
 
 * The sign-in page is the account's own, in its own window. The Clipper never sees a password, and it holds no secret.
+* Someone new may have to confirm an e-mail address in another tab. The sign-in they began then ends with
+  `authentication_expired`, and the Clipper begins once more by itself.
 * The library stays in the browser. Signing in copies what is there already. After that, what is added is copied in order, once,
   about a minute after it is saved, so a clip that is taken back at once never leaves.
 * It is a copy: moving or removing something in the Clipper later doesn't change what is in the account.

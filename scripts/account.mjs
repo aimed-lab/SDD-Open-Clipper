@@ -14,7 +14,7 @@ export function withAccount(manifest, account) {
   return { ...manifest, permissions: [...manifest.permissions, "identity"], host_permissions: [...new Set([...manifest.host_permissions, ...hosts])], content_security_policy: { extension_pages: csp } };
 }
 
-const PARTS = ["name", "signIn", "issuer", "clientId", "idp", "scope", "api", "app", "open"];
+const PARTS = ["name", "signIn", "first", "issuer", "clientId", "idp", "scope", "api", "app", "open"];
 
 /** account.json, which has to be whole: a build with half an account would ask people to sign in to nothing. @param {string} json */
 export function accountFrom(json) {

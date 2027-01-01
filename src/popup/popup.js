@@ -608,7 +608,7 @@ async function accountBox(box) {
     if (!r || r.ok === false || r.error) snack("That didn't work. Your clips are safe in this browser.");
     await again();
   } });
-  if (!a.who) return box.replaceChildren(h("p", { text: a.ended ? `You were signed out of ${a.name}. Your clips are safe in this browser.` : `Keep a copy in ${a.name}, and open it from any computer.` }), act("accountIn", a.signIn ?? "Sign in", "solid wide"));
+  if (!a.who) return box.replaceChildren(h("p", { text: a.ended ? `You were signed out of ${a.name}. Your clips are safe in this browser.` : `Keep a copy in ${a.name}, and open it from any computer.` }), act("accountIn", a.signIn ?? "Sign in", "solid wide"), h("p", { class: "fine", text: a.first ?? "" }));
   box.replaceChildren(
     h("p", { role: "status", text: a.problem ?? (a.waiting ? `New clips go to ${a.name} in a minute. Signed in as ${a.who}.` : `Copied to ${a.name}. Signed in as ${a.who}.`) }),
     h("div", { class: "pair" }, [h("a", { class: "btn line", href: a.open, target: "_blank", rel: "noopener noreferrer", text: `Open ${a.name}` }), a.waiting ? act("accountSend", a.problem ? "Try again" : "Copy now") : act("accountOut", "Sign out")]),
