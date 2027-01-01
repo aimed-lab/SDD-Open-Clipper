@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Medeolinx, LLC
+# SPDX-License-Identifier: Apache-2.0
+# Before a push: nothing that isn't for a public repository. `npm ci` turns this on (package.json, "prepare").
+# To run a check of your own as well: git config clipper.check "<command>". It gets the range of commits.
+none=0000000000000000000000000000000000000000
+cd "$(git rev-parse --show-toplevel)" || exit 1
+own=$(git config clipper.check)
+while read -r _ to _ from; do
+  [ "$to" = "$none" ] && continue
+  if [ "$from" = "$none" ] || ! git cat-file -e "$from" 2>/dev/null; then
+    from=$(git merge-base "$to" refs/remotes/origin/main 2>/dev/null)
+  fi
+  range="${from:+$from..}$to"
+  node scripts/leaks.mjs "$range" || exit 1
+  if [ -n "$own" ]; then sh -c "$own \"\$1\"" check "$range" </dev/null || exit 1; fi
+done

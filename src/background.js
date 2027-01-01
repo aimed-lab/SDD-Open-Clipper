@@ -218,7 +218,7 @@ async function note(tab, n) {
     solid: n.ok ? look?.solid ?? HUES.green.solid : "#a4262c",
     paths: [...(n.ok ? ICONS[look?.icon ?? "bookmark"] : ICONS.alert)],
     undo: n.undo ?? null,
-    open: !!n.open,
+    open: n.open ? { label: "Open your library" } : null,
   };
   try {
     if (!tab.id || bookmarkOnly(tab.url)) throw new Error("no tab");

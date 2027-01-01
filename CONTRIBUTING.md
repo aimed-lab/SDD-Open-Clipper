@@ -39,8 +39,11 @@ These are what people rely on. A change that breaks one won't be taken in.
 
 ## Where changes go
 
-This repository is the home of SDD Open Clipper: changes are made here. SDD also has an official SDD Clipper, which can
-sign in to an SDD account and sync with it. This one has no account, and a test keeps it so. The official one may use what is
-accepted here, under the same license.
+This repository is the home of the open code: changes to it are made here and nowhere else. The version in the browser stores adds
+SDD's own sign-in and sync, which are not public, to exact copies of these files. This repository has no account, and a test
+keeps it so. What is accepted here goes into that version too, under the same license.
+
+What is pushed here is public at once. `npm ci` turns on a check that runs before each push (`scripts/leaks.mjs`) and stops keys,
+private addresses and e-mail addresses. It runs on every pull request too.
 
 Start a new file with the two `SPDX` lines the others have, with your own name in the first if you wrote it.

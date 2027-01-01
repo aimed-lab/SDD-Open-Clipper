@@ -5,6 +5,7 @@
 // can come from anyone and say anything, so nothing in it is taken as it is. Every value is checked and cut as if
 // it were being saved now, only https addresses are kept, and what has a shape the Clipper doesn't know is left out.
 
+import { FOLDER_NAMES, VIA } from "./edition.js";
 import { INTERNAL_IDS, isSafeRef, isoDate, thingKeys } from "./detect.js";
 import { NOTE_MAX, clip, fitData, folderCreateOp, httpsOrNull, opKey, uuid } from "./item.js";
 import { EVIDENCE_MAX, evidenceOf } from "./people.js";
@@ -12,7 +13,7 @@ import { skillData } from "./skills.js";
 import { LIMITS, canonicalKind, isKind } from "./types.js";
 import { libraryOf } from "./library.js";
 
-/** @typedef {import("./queue.js").Entry} Entry @typedef {import("./queue.js").ItemAddOp} ItemAddOp */
+/** @typedef {import("./library.js").Kept} Entry @typedef {import("./queue.js").ItemAddOp} ItemAddOp */
 
 /** The version of the file that export.js writes. */
 export const FILE_VERSION = 1;
@@ -67,7 +68,7 @@ function detailsOf(kind, raw) {
     if (typeof x === "string") return x.trim() ? clip(x, 8000) : undefined;
     return typeof x === "boolean" || Number.isFinite(x) ? x : undefined;
   });
-  return fitData({ ...data, via: "clipper" });
+  return fitData({ ...data, via: VIA });
 }
 
 /** @param {any} s */
@@ -79,7 +80,7 @@ function skillOf(s) {
 
 /** @param {any} i @param {string | null} folder @param {string} id @param {string} installId @returns {ItemAddOp | null} */
 function itemOf(i, folder, id, installId) {
-  if (!isRecord(i) || typeof i.kind !== "string" || typeof i.ref !== "string" || !isSafeRef(i.ref)) return null;
+  if (!isRecord(i) || typeof i.kind !== "string" || typeof i.ref !== "string" || !isSafeRef(i.ref, i.url)) return null;
   const kind = canonicalKind(i.kind);
   const title = clip(words(i.title), LIMITS.TITLE_MAX);
   if (!isKind(kind) || !title) return null;
@@ -143,7 +144,8 @@ export function importFrom(text, had, installId) {
     // Two levels: what a changed file puts deeper goes in the outermost folder.
     let top = f;
     for (const seen = new Set([f]); said.has(top.parent) && !seen.has(said.get(top.parent)); seen.add(top)) top = said.get(top.parent);
-    const outer = folder(nameOf(top.name), null);
+    const name = nameOf(top.name);
+    const outer = folder(FOLDER_NAMES[name.toLowerCase()] ?? name, null);
     placed.set(id, top === f ? outer : folder(nameOf(f.name), outer));
   }
 

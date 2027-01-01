@@ -114,7 +114,7 @@ If it helped a study, please cite it: [CITATION.cff](CITATION.cff), or "Cite thi
 The names "SDD", "SDD Clipper", "SDD Open Clipper" and "Smart Drug Discovery Network", and their logos and icons,
 aren't part of that. You may say that your work is based on SDD Open Clipper. If you give others a version you
 changed, first change its name, description and icons (`src/manifest.json`, `src/icons/`) and what
-`src/lib/about.js` says, above all the name and address NCBI is given.
+`src/lib/about.js` and `src/lib/edition.js` say, above all the name and address NCBI is given.
 
 The answers belong to the databases they come from, under their own terms. None of their data is in this
 repository. SDD Open Clipper isn't made or endorsed by the NIH, the CFDE or any of those databases.

@@ -4,6 +4,7 @@
 // Turns what the person chose to save into changes to the library (item.add, folder.create, …), within
 // the limits in types.js.
 
+import { VIA } from "./edition.js";
 import { LIMITS, isKind } from "./types.js";
 import { INTERNAL_IDS, idRef, isSafeRef, isoDate, linkRef, quoteRef } from "./detect.js";
 import { looksLikeName, nameKey, orcidIn, personRef, tidyName } from "./people.js";
@@ -184,7 +185,7 @@ export async function itemAddOp(c, where) {
   const evidence = await evidenceFor(c);
   const person = expert ? personIn(c) : null;
   const ref = where.ref ?? (await refFor(c));
-  if (!isSafeRef(ref)) throw new Error(`That can't be named: ${ref}`);
+  if (!isSafeRef(ref, c.url)) throw new Error(`That can't be named: ${ref}`);
   const title = expert ? clip(tidyName(c.title), LIMITS.TITLE_MAX) : clip(oneLine(c.title) || oneLine(c.linkText) || c.site || safeHost(c.url) || "Untitled", LIMITS.TITLE_MAX);
   // What stands under an expert's name is who they are, not what the paper says.
   const summary = expert ? text(evidence ? person?.role : c.summary) : c.mode === "selection" && c.quote ? text(c.quote) : text(c.summary);
@@ -196,7 +197,7 @@ export async function itemAddOp(c, where) {
   const page = c.pageUrl && c.pageUrl !== c.url ? c.pageUrl : null;
   const ids = expert && evidence ? /** @type {Ids} */ (orcid ? { orcid } : {}) : Object.fromEntries(Object.entries(c.ids ?? {}).filter(([k, v]) => v && !INTERNAL_IDS.has(k)));
   const data = fitData({
-    via: "clipper",
+    via: VIA,
     v: 1,
     mode: c.mode,
     site: c.site ?? safeHost(c.url),

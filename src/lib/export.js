@@ -14,7 +14,7 @@ import { libraryOf } from "./library.js";
 import { pathOf } from "./filing.js";
 import { canonicalKind, labelOf } from "./types.js";
 
-/** @typedef {import("./queue.js").Entry} Entry @typedef {import("./queue.js").ItemAddOp} ItemAddOp */
+/** @typedef {import("./library.js").Kept} Entry @typedef {import("./queue.js").ItemAddOp} ItemAddOp */
 
 /** The files there are, as the popup offers them. @type {Readonly<Record<string, { label: string, hint: string, type: string }>>} */
 export const FORMATS = Object.freeze({

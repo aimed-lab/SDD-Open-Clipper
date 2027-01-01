@@ -14,10 +14,12 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "build": "node scripts/build.mjs",
     "check": "npm run typecheck && npm test && npm run build",
+    "leaks": "node scripts/leaks.mjs",
     "try": "node scripts/try.mjs"
   },
   "devDependencies": {

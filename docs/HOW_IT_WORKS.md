@@ -73,6 +73,13 @@ ChEMBL is asked in two ways. The search index behind its own website answers in 
 and may change. Its documented service can take half a minute or give up. So the index is asked first, and the
 service when the index fails. When neither answers, the popup says so.
 
+## Editions
+
+What one version of the Clipper does differently from another is in two files: `lib/about.js` (its name, its links, who made it)
+and `lib/edition.js` (its folders, what it writes in an item, which agreement people pressed, and how to know pages of sites of
+its own). A version of yours that changes only those two can copy the rest of `src/lib/` from here again at any time. Keep what is particular to
+one edition out of the other files.
+
 ## To add
 
 * **A kind of thing:** a line in `TYPES` (`lib/types.js`), a shape in `ui/icons.js`, a colour in `ui/look.js`,
@@ -101,6 +108,10 @@ That is the only host permission, so it can't read any other site by itself.
 `npm test` runs the unit tests without a browser. `npm run try` builds the extension and goes through it in a
 real one, with sample answers from `scripts/databases.mjs`: no test asks the real databases.
 
-## The official SDD Clipper
+## Releases
 
-SDD's own Clipper can also sign in to an SDD account and sync the library with it. Nothing here needs that.
+Each version has two zips with the same number. The open one is built from this repository alone and is on its releases page:
+`sdd-open-clipper-<version>-open.zip`. The one in the Chrome and Edge stores is the same open code with SDD's sign-in and sync
+added, which are not public. The open one says "open build" in the browser's list of extensions and in its menu.
+
+A merge to `main` that raises the version is the release: `.github/workflows/release.yml` tests it, tags it and puts the zip on the page.

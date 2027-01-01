@@ -5,51 +5,44 @@
 // one place that says so: the menus, the popup and the filing (filing.js) all read it, so a new kind is a line
 // here, a shape in ui/icons.js and a colour in ui/look.js.
 
+import { HOMES, MORE_KINDS, NO_FOLDER, PLACES } from "./edition.js";
+
 /**
  * @typedef {object} ItemType
  * @property {string} kind
  * @property {string} label
  * @property {string} hint
- * @property {string} home         the folder it goes in (a key of HOMES)
+ * @property {string} home         the folder it goes in (a key of HOMES, edition.js)
  * @property {string | null} collection  the collection it goes in, inside that folder; null for the folder itself
  */
 
-/** The folders clips go in. People may rename theirs. @type {Readonly<Record<string, { folder: string }>>} */
-export const HOMES = Object.freeze({
-  research: { folder: "Research" },
-  drugs: { folder: "Drugs" },
-  targets: { folder: "Targets" },
-  people: { folder: "People" },
-  suppliers: { folder: "Suppliers" },
-  projects: { folder: "Projects" },
-  tools: { folder: "Tools" },
-});
+export { HOMES, NO_FOLDER };
 
 /** @type {readonly ItemType[]} */
 export const TYPES = Object.freeze([
-  { kind: "paper", label: "Paper", hint: "Journal article or review", home: "research", collection: "Papers" },
-  { kind: "preprint", label: "Preprint", hint: "bioRxiv, medRxiv, arXiv, ChemRxiv and others", home: "research", collection: "Preprints" },
-  { kind: "news", label: "News article", hint: "News story, blog post or press release", home: "research", collection: "News" },
-  { kind: "trial", label: "Clinical trial", hint: "ClinicalTrials.gov, EU CTIS and other registries", home: "research", collection: "Clinical trials" },
-  { kind: "approval", label: "Drug approval", hint: "Drugs@FDA and EMA records", home: "research", collection: "Drug approvals" },
-  { kind: "patent", label: "Patent", hint: "Granted patent or application", home: "research", collection: "Patents" },
-  { kind: "grant", label: "Grant", hint: "Funded award or funding opportunity", home: "research", collection: "Grants" },
-  { kind: "dataset", label: "Data set", hint: "GEO, Zenodo, Synapse and other data", home: "research", collection: "Data sets" },
-  { kind: "geneset", label: "Gene set", hint: "PAGER, MSigDB and other gene sets", home: "research", collection: "Gene sets" },
-  { kind: "ontology_term", label: "Ontology term", hint: "GO, MONDO, HPO, MeSH and other terms", home: "research", collection: "Ontology terms" },
-  { kind: "webpage", label: "Web page", hint: "Anything else", home: "research", collection: "Web pages" },
-  { kind: "drug", label: "Drug", hint: "DrugBank, DailyMed and other drug records", home: "drugs", collection: null },
-  { kind: "compound", label: "Compound", hint: "ChEMBL, PubChem, ChEBI and other chemical records", home: "drugs", collection: null },
-  { kind: "target", label: "Target", hint: "Gene, protein or pathway", home: "targets", collection: null },
-  { kind: "expert", label: "Expert", hint: "Researcher or clinician", home: "people", collection: null },
-  { kind: "organization", label: "Organization", hint: "University, institute, company or funder", home: "people", collection: "Organizations" },
-  { kind: "talk", label: "Talk, video or podcast", hint: "Seminar recording, webinar or episode", home: "people", collection: "Talks" },
-  { kind: "event", label: "Event", hint: "Conference, workshop or meeting", home: "people", collection: "Events" },
-  { kind: "vendor", label: "Vendor", hint: "Supplier, CRO or service, and their products", home: "suppliers", collection: "Vendors" },
-  { kind: "instrument", label: "Instrument", hint: "Lab instrument or platform", home: "suppliers", collection: "Instruments" },
-  { kind: "project", label: "Project", hint: "Research project or challenge", home: "projects", collection: null },
-  { kind: "skill", label: "AI skill", hint: "Instructions an AI agent follows (SKILL.md)", home: "tools", collection: null },
-  { kind: "tool", label: "Tool or workflow", hint: "Software, pipelines and models", home: "tools", collection: null },
+  { kind: "paper", label: "Paper", hint: "Journal article or review", home: PLACES.research, collection: "Papers" },
+  { kind: "preprint", label: "Preprint", hint: "bioRxiv, medRxiv, arXiv, ChemRxiv and others", home: PLACES.research, collection: "Preprints" },
+  { kind: "news", label: "News article", hint: "News story, blog post or press release", home: PLACES.research, collection: "News" },
+  { kind: "trial", label: "Clinical trial", hint: "ClinicalTrials.gov, EU CTIS and other registries", home: PLACES.research, collection: "Clinical trials" },
+  { kind: "approval", label: "Drug approval", hint: "Drugs@FDA and EMA records", home: PLACES.research, collection: "Drug approvals" },
+  { kind: "patent", label: "Patent", hint: "Granted patent or application", home: PLACES.research, collection: "Patents" },
+  { kind: "grant", label: "Grant", hint: "Funded award or funding opportunity", home: PLACES.research, collection: "Grants" },
+  { kind: "dataset", label: "Data set", hint: "GEO, Zenodo, Synapse and other data", home: PLACES.research, collection: "Data sets" },
+  { kind: "geneset", label: "Gene set", hint: "PAGER, MSigDB and other gene sets", home: PLACES.research, collection: "Gene sets" },
+  { kind: "ontology_term", label: "Ontology term", hint: "GO, MONDO, HPO, MeSH and other terms", home: PLACES.research, collection: "Ontology terms" },
+  { kind: "webpage", label: "Web page", hint: "Anything else", home: PLACES.research, collection: "Web pages" },
+  { kind: "drug", label: "Drug", hint: "DrugBank, DailyMed and other drug records", home: PLACES.drugs, collection: null },
+  { kind: "compound", label: "Compound", hint: "ChEMBL, PubChem, ChEBI and other chemical records", home: PLACES.drugs, collection: null },
+  { kind: "target", label: "Target", hint: "Gene, protein or pathway", home: PLACES.targets, collection: null },
+  { kind: "expert", label: "Expert", hint: "Researcher or clinician", home: PLACES.people, collection: null },
+  { kind: "organization", label: "Organization", hint: "University, institute, company or funder", home: PLACES.people, collection: "Organizations" },
+  { kind: "talk", label: "Talk, video or podcast", hint: "Seminar recording, webinar or episode", home: PLACES.people, collection: "Talks" },
+  { kind: "event", label: "Event", hint: "Conference, workshop or meeting", home: PLACES.people, collection: "Events" },
+  { kind: "vendor", label: "Vendor", hint: "Supplier, CRO or service, and their products", home: PLACES.suppliers, collection: "Vendors" },
+  { kind: "instrument", label: "Instrument", hint: "Lab instrument or platform", home: PLACES.suppliers, collection: "Instruments" },
+  { kind: "project", label: "Project", hint: "Research project or challenge", home: PLACES.projects, collection: null },
+  { kind: "skill", label: "AI skill", hint: "Instructions an AI agent follows (SKILL.md)", home: PLACES.tools, collection: null },
+  { kind: "tool", label: "Tool or workflow", hint: "Software, pipelines and models", home: PLACES.tools, collection: null },
 ]);
 
 /** @type {ReadonlyMap<string, ItemType>} */
@@ -59,7 +52,7 @@ export const BY_KIND = new Map(TYPES.map((t) => [t.kind, t]));
  * Other words for the same kinds.
  * @type {Readonly<Record<string, string>>}
  */
-const SAME_KIND = Object.freeze({ clinical_trial: "trial", publication: "paper", agent_skill: "skill", workflow: "tool", person: "expert", podcast: "talk", episode: "talk", seminar: "talk", link: "webpage" });
+const SAME_KIND = Object.freeze({ clinical_trial: "trial", publication: "paper", agent_skill: "skill", workflow: "tool", person: "expert", podcast: "talk", episode: "talk", seminar: "talk", link: "webpage", ...MORE_KINDS });
 
 /** The Clipper's word for a kind. @param {string} kind */
 export const canonicalKind = (kind) => SAME_KIND[kind] ?? kind;
@@ -72,9 +65,6 @@ export const labelOf = (kind) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
-/** The place outside every folder. */
-export const NO_FOLDER = "Your library";
-
 /** @param {string} kind */
 export const isKind = (kind) => BY_KIND.has(kind);
 
@@ -86,7 +76,7 @@ export const homePath = (kind) => {
 
 /** The types under the folder they go in, in order, for menus. */
 export const TYPE_GROUPS = Object.freeze(
-  Object.entries(HOMES).map(([slug, h]) => ({ slug, name: h.folder, types: TYPES.filter((t) => t.home === slug) })),
+  Object.entries(HOMES).map(([slug, h]) => ({ slug, name: h.app ?? h.folder, types: TYPES.filter((t) => t.home === slug) })),
 );
 
 // What an item may hold. The library is kept as a list of changes (queue.js) that a server could take one day:

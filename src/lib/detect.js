@@ -9,6 +9,7 @@
 // grants_gov, geo, chembl, pager, …). A page with no identifier is "link:<hash of its normalized address>",
 // and a quote from a page is "quote:<hash>".
 
+import { OWN } from "./edition.js";
 import { LIMITS } from "./types.js";
 import { skillAt } from "./skills.js";
 
@@ -128,6 +129,7 @@ export function collectIds(u, page = {}) {
     return "";
   };
 
+  if (OWN?.at(host)) return OWN.ids(host, path, cleanDoi);
 
   // --- Papers -------------------------------------------------------------
   const metaDoi = first("citation_doi", "dc.identifier", "dc.identifier.doi", "prism.doi", "bepress_citation_doi", "eprints.id_number");
@@ -556,6 +558,8 @@ export function inferKind(u, page, ids) {
   const heading = page.heading || page.h1 || "";
   const isHome = /^\/(index\.\w+|home|en|en-us|us|us\/en)?\/?$/.test(path);
 
+  if (OWN?.at(host)) return OWN.kind(host, safeDecode(u.pathname), ids) ?? is("webpage", `${OWN.name} page`);
+
   // Registries first: their address says what the page is.
   if (ids.nct || ids.euct || ids.eudract || ids.isrctn || ids.actrn || ids.chictr || ids.drks || ids.jrct || ids.ictrp)
     if (/clinicaltrials\.gov$|clinicaltrialsregister\.eu$|euclinicaltrials\.eu$|isrctn\.com$|anzctr\.org\.au$|chictr\.org\.cn$|drks\.de$|trialsearch\.who\.int$|jrct\.(niph|mhlw)\.go\.jp$|ctri\.nic\.in$/.test(host))
@@ -736,7 +740,7 @@ const REF_ORDER = {
 /** The ref's source where it isn't the identifier's own name. */
 const REF_SOURCE = { pmid: "pubmed", nct: "clinicaltrials" };
 /** Identifiers that help the Clipper but aren't shown or kept with the item. */
-export const INTERNAL_IDS = new Set(["chembl_kind"]);
+export const INTERNAL_IDS = new Set(["chembl_kind", "own"]);
 
 /** Display names for identifiers, for the popup's chips. */
 export const ID_LABELS = {
@@ -764,6 +768,8 @@ export const ID_LABELS = {
  * @returns {string | null}
  */
 export function idRef(kind, ids) {
+  // What one of an edition's own sites says it is stays that, whatever type the person picks.
+  if (ids.own && LIMITS.REF_RE.test(ids.own)) return ids.own;
   for (const k of REF_ORDER[kind] ?? []) {
     const v = ids[k];
     if (!v) continue;
@@ -784,8 +790,8 @@ function refOf(k, v) {
   return `${REF_SOURCE[k] ?? k}:${v}`;
 }
 
-/** Whether a ref has the shape an item's ref must have. @param {string} ref */
-export const isSafeRef = (ref) => LIMITS.REF_RE.test(ref) && !ref.startsWith("file:");
+/** Whether a ref has the shape an item's ref must have. @param {string} ref @param {string} [url] the item's page */
+export const isSafeRef = (ref, url) => LIMITS.REF_RE.test(ref) && !ref.startsWith("file:") && (!OWN || OWN.accepts(ref, url));
 
 /** @param {string} href */
 const urlKey = (href) => {
@@ -811,6 +817,7 @@ export function thingKeys({ kind, ref = null, url = null, ids = {} }) {
   const named = kind === "skill" && (!!ids.agent_skill || !!ref?.startsWith("agent_skill:"));
   /** @param {Ids} from */
   const addIds = (from) => {
+    if (from.own) keys.add(from.own);
     for (const k of REF_ORDER[kind] ?? []) if (from[k]) keys.add(refOf(k, from[k]).toLowerCase());
     // WIPO names an international application without the kind code that Google Patents adds.
     if (kind === "patent" && /^WO/.test(from.patent ?? "")) keys.add(`patent:${from.patent.replace(/[A-Z]\d?$/, "")}`.toLowerCase());
@@ -889,7 +896,7 @@ export function cleanTitle(raw, site, siteName) {
     const last = parts[parts.length - 1].toLowerCase();
     const siteWords = [siteName ?? "", site.split(".").slice(-2, -1)[0] ?? ""].map((s) => s.toLowerCase()).filter(Boolean);
     const known = /^(pubmed|pmc|europe pmc|ncbi|clinicaltrials\.gov|google patents|github|nature|science|cell|biorxiv|medrxiv|arxiv|wiley online library|sciencedirect|springerlink|uniprot|drugbank( online)?|chembl|pubchem|orcid|zenodo|figshare|kaggle|hugging face|bio\.tools|workflowhub|nf-core|ensembl|genecards|ebi|embl-ebi|ols|bioportal|grants\.gov|nih reporter|osf|youtube|linkedin|researchgate)$/;
-    if (known.test(last) || siteWords.some((w) => w.length > 2 && last.includes(w))) t = parts.slice(0, -1).join(" - ");
+    if (known.test(last) || OWN?.titled(last) || siteWords.some((w) => w.length > 2 && last.includes(w))) t = parts.slice(0, -1).join(" - ");
   }
   return t;
 }

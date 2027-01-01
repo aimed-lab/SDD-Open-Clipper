@@ -10,11 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Nothing that isn't for a public repository
+        env:
+          RANGE: ${{ github.event.pull_request && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
+        run: node scripts/leaks.mjs && if [ -n "$RANGE" ]; then node scripts/leaks.mjs "$RANGE"; fi
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

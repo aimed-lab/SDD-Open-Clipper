@@ -5,6 +5,7 @@
 // through what's kept, as one list. Every change goes through the background, which owns the library.
 
 import { CHANNEL, CREDIT, LINKS, MADE } from "../lib/about.js";
+import { BUILD } from "../lib/edition.js";
 import { eventText, whenOf } from "../lib/event.js";
 import { FORMATS } from "../lib/export.js";
 import { FILE_MAX } from "../lib/import.js";
@@ -1085,7 +1086,7 @@ function furnish() {
   $("privacy").href = LINKS.privacy;
   $("credit").href = CREDIT.url;
   $("credit").textContent = CREDIT.text;
-  $("made").textContent = `${MADE.text}. ${CREDIT.text}`;
+  $("made").textContent = `Version ${chrome.runtime.getManifest().version}. ${BUILD} ${MADE.text}. ${CREDIT.text}`;
   $("made-foot").href = MADE.url;
   $("made-foot").textContent = MADE.text;
   const pick = (/** @type {string} */ art, /** @type {string} */ label, /** @type {string} */ hint, /** @type {() => void} */ onclick, props = {}) =>

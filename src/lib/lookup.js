@@ -1019,9 +1019,10 @@ export const PART_NAMES = Object.freeze({ cfde: "CFDE", best: "", drugs: "Drugs"
  * Looks something up. Each part comes as soon as its database answers (`tell`), and one that fails says
  * so without holding up the others.
  * @param {Asked} asked
- * @param {{ on: Asker, species?: string, tell: (p: Part) => void }} o
+ * @param {{ on: Asker, species?: string, cfde?: boolean, tell: (p: Part) => void }} o
+ *   cfde: false leaves the CFDE Workbench out, for an edition that asks it only when the person wants it to
  */
-export async function lookUp(asked, { on, species = "human", tell }) {
+export async function lookUp(asked, { on, species = "human", cfde = true, tell }) {
   const sp = speciesOf(species);
   const { kind, value, q } = asked;
   /** @param {Part["key"]} key @param {() => Promise<{ items: Finding[], total: number, more?: string, of?: string, against?: string, missed?: string, held?: Part["held"] }>} job */
@@ -1044,8 +1045,8 @@ export async function lookUp(asked, { on, species = "human", tell }) {
    * as the best answer gives it, is tried as well: "Gleevec" is imatinib there.
    * @param {string} name @param {Promise<Finding[]> | null} [known]
    */
-  const common = (name, known = null) =>
-    part("cfde", async () => {
+  const common = async (name, known = null) =>
+    cfde && part("cfde", async () => {
       const { named, ...first } = await commonFund(on, name);
       if (!known) return first;
       if (first.total) tell({ key: "cfde", state: "done", ...first });
