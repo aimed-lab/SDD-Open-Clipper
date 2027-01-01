@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-Short answers about SDD Open Clipper 1.0.0, the version in this repository. For steps and pictures, see the [user guide](USER_GUIDE.md).
+Short answers about SDD Open Clipper 1.0.1, the version in this repository. For steps and pictures, see the [user guide](USER_GUIDE.md).
 
 * [About it](#about-it): cost, browsers, who makes it, the other Clipper
 * [Where your things are](#where-your-things-are): finding them again, other computers, backups
@@ -32,11 +32,11 @@ Chrome, Edge and other Chromium browsers, version 116 or later, on a computer. I
 
 An earlier version is, still named SDD Clipper: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
 [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
-Version 1.0.0 is a test version that you [load from a folder](USER_GUIDE.md#install-it).
+The open build, version 1.0.1, is one that you [load from a folder](USER_GUIDE.md#install-it).
 
-### How does version 1.0.0 differ from the one in the stores?
+### How does the open build differ from the one in the stores?
 
-The one in the stores, SDD Clipper, lets you sign in to an SDD account, which syncs your library between computers. Version 1.0.0 has no
+The one in the stores lets you sign in to an SDD account, which syncs your library between computers. The open build has no
 account and keeps everything in your browser. They don't share a library. If you have both, only one can have each keyboard shortcut, and
 you choose which in the browser's shortcut settings.
 

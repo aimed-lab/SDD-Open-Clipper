@@ -2,7 +2,7 @@
 
 How to install SDD Open Clipper, look things up, save them, and take them with you. For a question, see the [FAQ](FAQ.md).
 
-This guide is for version 1.0.0, the one in this repository. The pictures show sample data.
+This guide is for version 1.0.1, the one in this repository. The pictures show sample data.
 
 * [Install it](#install-it), [update it](#update-it), [remove it](#remove-it)
 * [Look something up](#look-something-up)
@@ -16,13 +16,13 @@ This guide is for version 1.0.0, the one in this repository. The pictures show s
 
 You need Chrome, Edge or another Chromium browser, version 116 or later, on a computer.
 
-This guide is about version 1.0.0, a test version that you load from a folder. The [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
+This guide is about the open build, version 1.0.1, which you load from a folder. The [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
 and [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
 have an earlier version, still named SDD Clipper.
 
 ### Install it in Google Chrome
 
-1. **[Download the zip](https://github.com/aimed-lab/SDD-Open-Clipper/releases/download/v1.0.0-test.1/sdd-open-clipper-1.0.0.zip)**, `sdd-open-clipper-1.0.0.zip`. It's a test version.
+1. **[Download the zip](https://github.com/aimed-lab/SDD-Open-Clipper/releases/download/v1.0.1/sdd-open-clipper-1.0.1-open.zip)**, `sdd-open-clipper-1.0.1-open.zip`.
 2. **Unpack it.** Windows: right-click it and choose **Extract All**. Mac: double-click it. Put the folder where it can stay,
    such as Documents. If you move, rename or delete it later, the Clipper stops working.
 3. **Open the extensions page.** Type `chrome://extensions` in the address bar and press <kbd>Enter</kbd>.
@@ -34,7 +34,7 @@ have an earlier version, still named SDD Clipper.
 
 ### Install it in Microsoft Edge
 
-1. **[Download the zip](https://github.com/aimed-lab/SDD-Open-Clipper/releases/download/v1.0.0-test.1/sdd-open-clipper-1.0.0.zip)**, `sdd-open-clipper-1.0.0.zip`. It's a test version.
+1. **[Download the zip](https://github.com/aimed-lab/SDD-Open-Clipper/releases/download/v1.0.1/sdd-open-clipper-1.0.1-open.zip)**, `sdd-open-clipper-1.0.1-open.zip`.
 2. **Unpack it.** Windows: right-click it and choose **Extract All**. Mac: double-click it. Put the folder where it can stay,
    such as Documents. If you move, rename or delete it later, the Clipper stops working.
 3. **Open the extensions page.** Type `edge://extensions` in the address bar and press <kbd>Enter</kbd>.
