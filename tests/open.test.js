@@ -5,6 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { CREDIT, MADE } from "../src/lib/about.js";
 import { SOURCES } from "../src/lib/lookup.js";
 
 const root = new URL("../", import.meta.url);
@@ -14,11 +15,12 @@ const files = existsSync(new URL(".git", root)) ? execFileSync("git", ["ls-files
 const texts = files.filter((f) => !/\.(png|woff2)$|(^|\/)(LICENSE|OFL\.txt|package-lock\.json)$/.test(f));
 
 describe("the extension", () => {
-  it("can't read a site by itself, sign anyone in, or ask anyone but the four databases", () => {
+  it("may read one site, the database that needs it, can't sign anyone in, and asks nobody but the five databases", () => {
     expect(manifest.permissions).toEqual(["activeTab", "scripting", "contextMenus", "storage", "unlimitedStorage", "alarms"]);
-    for (const k of ["host_permissions", "optional_host_permissions", "content_scripts", "key", "externally_connectable"]) expect(manifest).not.toHaveProperty(k);
+    for (const k of ["optional_host_permissions", "content_scripts", "key", "externally_connectable"]) expect(manifest).not.toHaveProperty(k);
+    expect(manifest.host_permissions).toEqual([`${SOURCES.cfde.at}/*`]);
     const connect = /connect-src ([^;]+)/.exec(manifest.content_security_policy.extension_pages)?.[1].split(" ").slice(1);
-    expect(connect).toHaveLength(4);
+    expect(connect).toHaveLength(5);
     expect(Object.keys(SOURCES).length).toBeGreaterThan(0);
   });
 
@@ -34,6 +36,12 @@ describe("the repository", () => {
     expect(read("docs/LICENSE")).toMatch(/^Creative Commons Attribution 4\.0 International/);
     expect(read("NOTICE")).toMatch(/^SDD Open Clipper\nCopyright 2026 Medeolinx, LLC\nhttps:\/\/github\.com\//);
     for (const f of files.filter((x) => /\.(m?js|css|html)$/.test(x))) expect(read(f).slice(0, 220), f).toMatch(/SPDX-FileCopyrightText: .+\n.*SPDX-License-Identifier: Apache-2\.0/);
+  });
+
+  it("shows people the Network and its creator, and the company only in the license", () => {
+    expect([CREDIT.text, MADE.text]).toEqual(["© 2026 Smart Drug Discovery Network", "Open source, created by Dr. Jake Chen"]);
+    // A comment isn't shown; the SPDX lines are two.
+    for (const f of files.filter((x) => /^src\/.*\.(js|html|css|json)$/.test(x))) expect(read(f).replace(/^.*SPDX-FileCopyrightText.*$/gm, ""), f).not.toMatch(/medeolinx/i);
   });
 
   it("holds no key, sign-in or address of a person", () => {

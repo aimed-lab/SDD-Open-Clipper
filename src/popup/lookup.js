@@ -20,10 +20,10 @@ const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementB
 const KEEP = 30 * 60_000;
 const RECENT = 8;
 /** One of each, for whoever hasn't looked anything up yet. */
-const EXAMPLES = [["PD-L1", "a gene, by any of its names"], ["Gleevec", "a drug, by any of its names"], ["ALS", "a disease, and the drugs for it"], ["rs75932628", "a variant"], ["TREM2 microglia", "papers, trials, assays and data sets"]];
+const EXAMPLES = [["STAT3", "a gene, and the CFDE data on it"], ["type 2 diabetes", "a disease, across the CFDE programs"], ["Gleevec", "a drug, by any of its names"], ["rs75932628", "a variant"], ["TREM2 microglia", "papers, trials, assays and data sets"]];
 /** How each part looks, and what "all of them" is called. @type {Record<string, [kind: string, where: string]>} */
-const LOOK = { drugs: ["drug", "ChEMBL"], papers: ["paper", "PubMed"], trials: ["trial", "ClinicalTrials.gov"], assays: ["instrument", "PubChem"], datasets: ["dataset", "GEO"] };
-const ORDER = /** @type {const} */ (["best", "drugs", "papers", "trials", "assays", "datasets"]);
+const LOOK = { cfde: ["dataset", "the CFDE Workbench"], drugs: ["drug", "ChEMBL"], papers: ["paper", "PubMed"], trials: ["trial", "ClinicalTrials.gov"], assays: ["instrument", "PubChem"], datasets: ["dataset", "GEO"] };
+const ORDER = /** @type {const} */ (["cfde", "best", "drugs", "papers", "trials", "assays", "datasets"]);
 
 /**
  * @param {{ ask: (type: string, extra?: Record<string, unknown>) => Promise<any>, state: () => any,
@@ -167,6 +167,8 @@ export function mountLookup({ ask, state, snack, copy, refresh, openSheet, dress
 
   // --- Drawing ---------------------------------------------------------------
 
+  const short = (/** @type {number} */ n) => new Intl.NumberFormat("en-US", { notation: "compact" }).format(n);
+  const upper = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
   const away = (/** @type {string} */ url, /** @type {(Node | string)[]} */ kids, cls = "") => h("a", { class: cls, href: url, target: "_blank", rel: "noopener noreferrer" }, kids);
   /** A result's title opens its own page at the database that gave it. @param {Finding} f @param {string} cls */
   const titled = (f, cls) => h("a", { class: cls, href: f.url, target: "_blank", rel: "noopener noreferrer", title: `Open in ${f.links[0].name}`, "data-act": "open", text: f.title });
@@ -236,15 +238,15 @@ export function mountLookup({ ask, state, snack, copy, refresh, openSheet, dress
   /** @param {Part} p */
   function group(p) {
     const [kind, where] = LOOK[p.key];
-    const head = h("h2", { class: "group-head", id: `look-${p.key}` }, [p.key === "drugs" && p.against ? `Approved or tested for ${p.against}` : p.key === "drugs" && p.of ? `Drugs that act on ${p.of}` : PART_NAMES[p.key], p.state === "done" && h("span", { class: "n", text: p.total.toLocaleString("en-US") })]);
+    const head = h("h2", { class: "group-head", id: `look-${p.key}` }, [p.key === "drugs" && p.against ? `Approved or tested for ${p.against}` : p.key === "drugs" && p.of ? `Drugs that act on ${p.of}` : p.key === "cfde" ? `CFDE resources${p.of ? ` on ${p.of}` : ""}` : PART_NAMES[p.key], p.state === "done" && h("span", { class: "n", text: p.total.toLocaleString("en-US") })]);
     /** @type {(Node | string | null | false)[]} */
     const body =
       p.state === "asking"
         ? [h("p", { class: "fine asking", text: `Asking ${where}…` })]
         : p.state === "failed"
-          ? [h("p", { class: "fine" }, [`${where} didn't answer. `, h("button", { type: "button", class: "again", text: "Try again", onclick: () => now && go(now.asked.q) })])]
-          : p.items.length
-            ? [h("ul", { class: "found" }, p.items.map((f) => row(f, kind))), p.more && p.total > p.items.length && away(p.more, [`See all ${p.total.toLocaleString("en-US")} in ${where}`, icon("open", 14)], "all")]
+          ? [h("p", { class: "fine" }, [`${upper(where)} didn't answer. `, h("button", { type: "button", class: "again", text: "Try again", onclick: () => now && go(now.asked.q) })])]
+          : p.items.length || p.held?.length
+            ? [!!p.held?.length && h("div", { class: "held" }, p.held.map((x) => away(x.url, [h("b", { text: short(x.n) }), ` ${x.label}`], "chip"))), p.items.length > 0 && h("ul", { class: "found" }, p.items.map((f) => row(f, kind))), p.more && p.total > p.items.length && away(p.more, [`See all ${p.total.toLocaleString("en-US")} in ${where}`, icon("open", 14)], "all")]
             : [h("p", { class: "fine", text: `Nothing in ${where}.` })];
     return h("section", { class: "part", "data-part": p.key, "aria-labelledby": `look-${p.key}` }, [head, ...body]);
   }
@@ -256,7 +258,7 @@ export function mountLookup({ ask, state, snack, copy, refresh, openSheet, dress
       "nav",
       { class: "jump", "aria-label": "Parts of the answer" },
       parts.map((p) =>
-        h("button", { type: "button", class: "chip", disabled: p.state !== "done" || !p.total, onclick: () => $(`look-${p.key}`)?.scrollIntoView({ block: "start", behavior: "smooth" }) }, [h("span", { text: PART_NAMES[p.key] }), h("b", { text: p.state === "asking" ? "…" : p.state === "failed" ? "–" : new Intl.NumberFormat("en-US", { notation: "compact" }).format(p.total) })]),
+        h("button", { type: "button", class: "chip", disabled: p.state !== "done" || !p.total, onclick: () => $(`look-${p.key}`)?.scrollIntoView({ block: "start", behavior: "smooth" }) }, [h("span", { text: PART_NAMES[p.key] }), h("b", { text: p.state === "asking" ? "…" : p.state === "failed" ? "–" : short(p.total) })]),
       ),
     );
 
@@ -276,6 +278,7 @@ export function mountLookup({ ask, state, snack, copy, refresh, openSheet, dress
         h("h2", { class: "group-head", text: recent.length ? "It knows" : "Try one" }),
         h("ul", { class: "tries" }, EXAMPLES.map(([q, what]) => h("li", {}, [h("button", { type: "button", onclick: () => go(q) }, [h("strong", { text: q }), h("span", { text: what })])]))),
         h("p", { class: "fine", text: "Or paste a PMID, DOI, NCT, UniProt, GEO or ChEMBL number." }),
+        h("p", { class: "fine", text: "CFDE is the NIH Common Fund Data Ecosystem. Its Workbench searches the data of many Common Fund programs at once." }),
       ]),
       promise(),
     ];
@@ -298,19 +301,21 @@ export function mountLookup({ ask, state, snack, copy, refresh, openSheet, dress
     const parts = now ? ORDER.flatMap((k) => now?.parts[k] ?? []) : [];
     const best = now?.parts.best;
     const rest = parts.filter((p) => p.key !== "best" && !(p.key === "drugs" && p.state === "done" && !p.items.length));
-    const over = parts.length > 0 && !best?.missed && parts.every((p) => p.state === "done") && parts.every((p) => !p.items.length);
+    const common = now?.parts.cfde;
+    const over = parts.length > 0 && !best?.missed && parts.every((p) => p.state === "done") && parts.every((p) => !p.items.length && !p.held?.length);
     const at = $("main").scrollTop;
     const back = held();
     $("look-body").replaceChildren(
       ...(now
         ? [
             jump(rest),
+            !over && common && group(common),
             best?.state === "asking" && h("p", { class: "fine asking", text: "Looking it up…" }),
             ...(best?.items ?? []).map(card),
             best?.missed && h("p", { class: "fine" }, [`${best.missed} didn't answer, so something by that name may be missing here. `, h("button", { type: "button", class: "again", text: "Try again", onclick: () => now && go(now.asked.q) })]),
             best?.state === "failed" && h("p", { class: "notice" }, ["The databases didn't answer. Check your connection, then try again. ", h("button", { type: "button", class: "again", text: "Try again", onclick: () => now && go(now.asked.q) })]),
             over && h("div", { class: "empty" }, [tile(HUES.green, "search", 24), h("h2", { text: `Nothing found for “${now.asked.q}”` }), h("p", { text: "Check the spelling, or use fewer words." })]),
-            ...(over ? [] : rest.map(group)),
+            ...(over ? [] : rest.filter((p) => p !== common).map(group)),
           ]
         : start()
       ).filter((x) => !!x),

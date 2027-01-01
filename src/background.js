@@ -104,7 +104,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 // "clip PD-L1" in the address bar.
-chrome.omnibox?.setDefaultSuggestion({ description: "Look up “%s” in NCBI, UniProt, ChEMBL and ClinicalTrials.gov" });
+chrome.omnibox?.setDefaultSuggestion({ description: "Look up “%s” in the CFDE Workbench, NCBI, UniProt, ChEMBL and ClinicalTrials.gov" });
 chrome.omnibox?.onInputEntered.addListener((text) => void openLookup(text));
 
 chrome.commands.onCommand.addListener(async (command, tab) => {

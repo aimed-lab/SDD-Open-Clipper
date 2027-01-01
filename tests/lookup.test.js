@@ -161,6 +161,15 @@ describe("a drug, by any of its names", () => {
     expect(parts.best.missed).toBeUndefined();
     expect(asked.some((a) => a.url.pathname.includes("/api/data/"))).toBe(false);
   });
+  it("finds what CFDE has under the drug's own name, as the same clip", async () => {
+    const workbench = (/** @type {URL} */ u) => {
+      const q = JSON.parse(u.searchParams.get("input") ?? "{}");
+      if (q.search !== "Imatinib") return u.pathname.endsWith("types") ? new Response("{}", { status: 404 }) : { result: { data: { items: [] } } };
+      return { result: { data: u.pathname.endsWith("types") ? { types: [{ key: "file", doc_count: 2 }], total: 2 } : { items: q.facet[0].includes("type:compound") ? [{ type: "compound", id: "c", a_label: "imatinib", a_pubchem: "PUBCHEM:5291" }] : [] } } };
+    };
+    const { parts } = await answer("Gleevec", [["cfde.cloud", workbench], NOTHING, /** @type {any} */ (index("chembl_molecule", () => [IMATINIB]))]);
+    expect(parts.cfde).toMatchObject({ of: "Imatinib", total: 2, items: [{ title: "Imatinib", capture: { kind: "drug", ids: { chembl: "CHEMBL941" } } }] });
+  });
   it("comes from ChEMBL's documented service when the index doesn't answer", async () => {
     const { parts } = await answer("Gleevec", [NOTHING, ["get_es_data", () => new Response("", { status: 503 })], ["molecule/search", { molecules: [IMATINIB] }], ["mechanism.json", { mechanisms: [{ parent_molecule_chembl_id: "CHEMBL941", mechanism_of_action: "Tyrosine-protein kinase ABL inhibitor" }] }]]);
     expect(parts.best.items[0]).toMatchObject({ title: "Imatinib", by: "Tyrosine-protein kinase ABL inhibitor" });

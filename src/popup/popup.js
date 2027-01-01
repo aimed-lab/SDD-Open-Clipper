@@ -4,7 +4,8 @@
 // The Clipper's popup: save this page (or link, or passage) with one press, see where it went, and look
 // through what's kept, as one list. Every change goes through the background, which owns the library.
 
-import { CREDIT, LINKS } from "../lib/about.js";
+import { CHANNEL, CREDIT, LINKS, MADE } from "../lib/about.js";
+import { eventText, whenOf } from "../lib/event.js";
 import { FORMATS } from "../lib/export.js";
 import { FILE_MAX } from "../lib/import.js";
 import { NO_FOLDER, TYPES, TYPE_GROUPS, canonicalKind, labelOf } from "../lib/types.js";
@@ -559,7 +560,7 @@ async function onSave(ev) {
   const r = await sendSave("save", { capture: c });
   if (!r) return;
   const found = isExpert() && !isProfile();
-  saved = { ...r, kind, ids: c.ids, title: c.title.trim(), cover: found ? null : c.cover, line: found ? `Expert · ${titles.page || c.site}` : [typeLine(kind, kind === capture?.kind ? c.media : null), c.producer ?? c.site].filter(Boolean).join(" · ") };
+  saved = { ...r, kind, ids: c.ids, url: c.url, facts: c.facts, summary: c.summary, title: c.title.trim(), cover: found ? null : c.cover, line: found ? `Expert · ${titles.page || c.site}` : [typeLine(kind, kind === capture?.kind ? c.media : null), (kind === "event" && whenOf(c.facts?.start, c.facts?.end)) || (c.producer ?? c.site)].filter(Boolean).join(" · ") };
   await showSaved();
 }
 
@@ -585,6 +586,31 @@ function renderDone() {
   $("done-thing").replaceChildren(typeTile(saved.kind, 22), h("div", { class: "card-words" }, [h("div", { class: "t", text: saved.title }), h("div", { class: "byline", text: saved.line })]), pic);
   $("done-thing").querySelector(".tile").classList.add("solid");
   $("undo").hidden = already || completed;
+  const event = saved.kind === "event" && saved.url ? saved : null;
+  $("share-done").hidden = !event;
+  $("share-done").onclick = () => shareSheet(event);
+}
+
+/**
+ * An event for the CFDE community. SDD Public takes it from the person, signed in there: no address fills its form in.
+ * @param {{ title: string, url?: string | null, summary?: string | null, facts?: Record<string, unknown> | null } | null} e
+ */
+function shareSheet(e) {
+  if (!e?.url) return;
+  const url = e.url;
+  $("share-name").textContent = e.title;
+  $("share-when").textContent = [whenOf(e.facts?.start, e.facts?.end), e.facts?.where].filter(Boolean).join(" · ");
+  $("share-events").href = CHANNEL.events;
+  $("share-go").onclick = async () => {
+    // Copied first: the popup closes when the other tab opens.
+    await copy(url, "Link copied");
+    void chrome.tabs.create({ url: CHANNEL.url });
+  };
+  $("share-text").onclick = () => {
+    $("share-sheet").close();
+    void copy(eventText(e), "Details copied");
+  };
+  openSheet($("share-sheet"));
 }
 
 async function undoSave() {
@@ -785,6 +811,11 @@ async function itemSheet(row) {
   $("item-copy").onclick = () => {
     $("item-sheet").close();
     void copy(i.url, "Link copied");
+  };
+  $("item-share").hidden = canonicalKind(i.kind) !== "event" || !i.url;
+  $("item-share").onclick = () => {
+    $("item-sheet").close();
+    shareSheet(i);
   };
   $("item-move").onclick = () => {
     $("item-sheet").close();
@@ -1020,7 +1051,7 @@ function menu(/** @type {boolean} */ open) {
 
 /** The icons that never change, put beside their words once. */
 function furnish() {
-  const before = { shortcuts: "keyboard", how: "help", help: "webpage", "item-open": "open", "item-copy": "copy", "item-move": "move", "item-remove": "trash" };
+  const before = { shortcuts: "keyboard", how: "help", help: "webpage", source: "tool", "item-open": "open", "item-copy": "copy", "item-move": "move", "item-remove": "trash" };
   for (const [id, name] of Object.entries(before)) $(id).prepend(icon(name, 18));
   $("kind").append(icon("chevron", 20));
   $("save-btn").prepend(icon("bookmark", 18));
@@ -1032,6 +1063,8 @@ function furnish() {
   $("already").prepend(icon("check", 20));
   $("see-library").prepend(icon("library", 17));
   $("undo").prepend(icon("undo", 16));
+  for (const id of ["share-done", "item-share", "share-go"]) $(id).prepend(icon("open", 16));
+  $("share-text").prepend(icon("copy", 16));
   $("species").append(icon("chevron", 14));
   $("more").prepend(icon("more", 20));
   $("export").prepend(icon("open", 15));
@@ -1052,6 +1085,9 @@ function furnish() {
   $("privacy").href = LINKS.privacy;
   $("credit").href = CREDIT.url;
   $("credit").textContent = CREDIT.text;
+  $("made").textContent = `${MADE.text}. ${CREDIT.text}`;
+  $("made-foot").href = MADE.url;
+  $("made-foot").textContent = MADE.text;
   const pick = (/** @type {string} */ art, /** @type {string} */ label, /** @type {string} */ hint, /** @type {() => void} */ onclick, props = {}) =>
     h("button", { type: "button", class: "pick", onclick, ...props }, [tile(HUES.green, art), h("span", { class: "words" }, [h("span", { text: label }), h("span", { class: "m", text: hint })])]);
   $("formats").replaceChildren(...Object.entries(FORMATS).map(([id, f]) => pick(FORMAT_ICON[/** @type {keyof typeof FORMAT_ICON} */ (id)], f.label, f.hint, () => exportLibrary(id), { "data-format": id })));

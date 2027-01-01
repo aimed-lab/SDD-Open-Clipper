@@ -50,6 +50,19 @@ A short name that isn't in those lists, such as `CKD`, is read from papers at Pu
 seconds longer, and the answer says what the short name stands for. Some mean more than one thing: if the answer isn't
 what you meant, write the name out.
 
+## What does "CFDE resources" show?
+
+What the NIH Common Fund programs have on what you typed, from the [CFDE Workbench](https://cfde.cloud/): how many projects, files,
+biosamples, subjects and gene sets mention it, its own page there, and a few projects and gene sets that fit. Each number opens that
+list in the Workbench. Most are found because they mention the word, so read the list before you count on a number.
+
+## How do I share an event with the CFDE community?
+
+Save the event's page. Then press **Share to the CFDE channel**, there or later in your library. It copies the event's link and opens
+the channel's Shelf on SDD Public. Sign in there (your ORCID iD works), join the channel, press **Add a file or web link**, paste the link
+and press **Share it**. You post it yourself; the Clipper sends nothing. If the page doesn't say when or where the event is, as
+Zoom's sign-up pages don't, add that yourself.
+
 ## How do I move my library to another browser?
 
 In the library, press **Export** and choose **Everything, to keep**. In the other browser open the library, press

@@ -26,8 +26,8 @@ what is yours to give: if your employer or university owns what you write, ask t
 These are what people rely on. A change that breaks one won't be taken in.
 
 * **It reads a page only when the person asks.** No content script that runs by itself, no permission to read
-  sites.
-* **It asks only the four public databases.** Another source needs a line in `SOURCES`, the manifest's
+  sites, but for the one database that only answers an extension that has it (`cfde.cloud`).
+* **It asks only the five public databases.** Another source needs a line in `SOURCES`, the manifest's
   `connect-src`, the "Before you start" step (`src/ui/parts.js`) and [PRIVACY.md](PRIVACY.md), and a higher
   `TERMS` in `src/lib/consent.js`, so that everyone is asked again.
 * **Facts come from the databases, with a link.** Never from an AI model.
