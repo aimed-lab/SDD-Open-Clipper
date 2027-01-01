@@ -7,7 +7,7 @@ Common Fund Data Ecosystem (CFDE). Look up a gene,
 protein, drug, disease, variant, assay, paper or trial without leaving the page you're on, save what you find, and
 take it with you to Zotero, EndNote or a spreadsheet.
 
-No account. No server. No tracking. What you save stays in your browser.
+Version 1.0.0 has no account, no server and no tracking. What you save stays in your browser.
 
 [![Get it for Google Chrome](assets/get-chrome.svg)](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
 [![Get it for Microsoft Edge](assets/get-edge.svg)](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)

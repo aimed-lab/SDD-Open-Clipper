@@ -34,11 +34,11 @@ An earlier version is, still named SDD Clipper: [Chrome Web Store](https://chrom
 [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
 Version 1.0.0 is a test version that you [load from a folder](USER_GUIDE.md#install-it).
 
-### How is it different from the SDD Clipper?
+### How does version 1.0.0 differ from the one in the stores?
 
-The [SDD Clipper](https://clipper.smartdrugdiscovery.org/) is the official one, by the same people. It signs in to an SDD account and syncs
-your library between computers. This one has no account, keeps everything in your browser, and its source is open. They don't share a library. If
-you have both, only one can have each keyboard shortcut, and you choose which in the browser's shortcut settings.
+The one in the stores, SDD Clipper, lets you sign in to an SDD account, which syncs your library between computers. Version 1.0.0 has no
+account and keeps everything in your browser. They don't share a library. If you have both, only one can have each keyboard shortcut, and
+you choose which in the browser's shortcut settings.
 
 ### Who makes it?
 
