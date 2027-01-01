@@ -125,8 +125,9 @@ share an event, because what you post on SDD Public is under SDD Public's policy
 
 ### What does SDD get from me?
 
-From the Clipper, nothing: not what you look up, not what you save, not that you use it. If you open an SDD website from it,
-such as its help page or the CFDE channel, that site sees your visit as any website does.
+Nothing by itself: not what you look up, not what you save, not that you use it. If you press **Share to the CFDE channel** on an event, SDD
+Public gets that event's details, for the form that opens. If you open another SDD website from the Clipper, such as its help page, that site sees your visit as any
+website does.
 
 ### Does anything else leave my browser?
 
@@ -252,12 +253,13 @@ they mention the word, so open the list before you count on a number.
 
 ### Does sharing an event post it for me?
 
-No. The Clipper copies the link and opens the channel. You sign in there and post it. So nothing is shared by accident, and nobody
-posts in your name.
+No. The Clipper opens a form on SDD Public, filled in. You sign in there, check it and send it. So nothing is shared by accident, and
+nobody posts in your name.
 
 ### Does a shared event go on the CFDE's calendar?
 
-No. It goes on the channel's Shelf, where members keep links and files. Only the channel's moderators can add it to the channel's events.
+It goes on the CFDE channel's calendar on SDD Public, once the channel's moderators approve it. It doesn't go on any calendar of the NIH or
+the CFDE itself.
 
 ### The date or place of an event is missing. Why?
 

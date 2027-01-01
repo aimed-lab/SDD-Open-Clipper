@@ -8,7 +8,7 @@
 import { canonicalKind, labelOf } from "./types.js";
 import { isoDate, publicUrl } from "./detect.js";
 import { formatTime } from "./time.js";
-import { whenOf } from "./event.js";
+import { eventOn, whenOf } from "./event.js";
 import { evidenceOf, looksLikeName, tidyName } from "./people.js";
 
 const oneLine = (/** @type {unknown} */ s) => String(s ?? "").replace(/\s+/g, " ").trim();
@@ -124,7 +124,7 @@ export function cardOf(page, url, d) {
   const facts = {};
   for (const [k, v] of Object.entries(page.facts ?? {})) if (oneLine(v)) facts[k] = oneLine(v).slice(0, 80);
   // An event: when and where, and its first day is its date (not the day the page was put up).
-  const event = d.kind === "event" ? (page.jsonld ?? []).find((j) => j.start) : null;
+  const event = d.kind === "event" ? eventOn(page.jsonld, d.title) : null;
   for (const [k, v] of Object.entries({ start: event?.start, end: event?.end, where: event?.place })) if (oneLine(v)) facts[k] = oneLine(v).slice(0, 80);
   const site = oneLine(m["og:site_name"]?.[0]) || null;
   // Who put it out: the journal for a paper, the channel for a video, the outlet for a story, the sponsor for a trial.

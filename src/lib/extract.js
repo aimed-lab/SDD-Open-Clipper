@@ -124,6 +124,28 @@ export function extractPage() {
     if (/(online|mixed)eventattendancemode/i.test(mode) && !all.some((s) => /online/i.test(s))) all.push("Online");
     return [...new Set(all.map((s) => clip(s, 120)).filter(Boolean))].join(" and ");
   };
+  /** The same in parts, as the page writes them, for the form an event is shared with (lib/event.js). */
+  const eventParts = (node) => {
+    const word = (/** @type {any} */ v, max = 120) => {
+      const x = one(v);
+      return clip(typeof x === "string" ? x : x && typeof x === "object" && typeof x.name === "string" ? x.name : "", max) || undefined;
+    };
+    const at = [].concat(node.location ?? []).filter(Boolean);
+    const virtual = (/** @type {any} */ l) => (typeof l === "string" ? /^(online|virtual|webinar|zoom|https?:)/i.test(l.trim()) : /virtuallocation/i.test(String(l["@type"] ?? "")));
+    const place = at.find((l) => !virtual(l));
+    const address = place && typeof place === "object" ? one(place.address) : place;
+    const a = address && typeof address === "object" ? address : {};
+    const mode = /(online|offline|mixed)eventattendancemode/i.exec(String(one(node.eventAttendanceMode) ?? ""))?.[1].toLowerCase();
+    return {
+      type: word(node["@type"], 60)?.replace(/^.*[/#:]/, ""),
+      venue: place && typeof place === "object" ? word(place) : undefined,
+      address: typeof address === "string" ? word(address, 300) : word(a.streetAddress, 300),
+      city: word(a.addressLocality),
+      region: word(a.addressRegion),
+      country: word(a.addressCountry),
+      mode: mode ?? (at.some(virtual) ? (place ? "mixed" : "online") : undefined),
+    };
+  };
   const visit = (node, depth) => {
     if (!node || typeof node !== "object" || depth > 4 || jsonld.length >= 12) return;
     if (Array.isArray(node)) {
@@ -147,6 +169,7 @@ export function extractPage() {
         start: clip(typeof node.startDate === "string" ? node.startDate : "", 40) || undefined,
         end: clip(typeof node.endDate === "string" ? node.endDate : "", 40) || undefined,
         place: node.startDate ? clip(where(node), 160) || undefined : undefined,
+        event: node.startDate ? eventParts(node) : undefined,
         image: address(node.thumbnailUrl) || address(node.image) || undefined,
         publisher: names(node.publisher || node.provider || node.productionCompany || node.partOfSeries)[0] || undefined,
         duration: typeof node.duration === "string" ? clip(node.duration, 40) : undefined,

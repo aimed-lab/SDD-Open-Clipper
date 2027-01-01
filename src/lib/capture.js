@@ -13,6 +13,7 @@ import { cardOf } from "./card.js";
 import { peopleOf } from "./people.js";
 import { asSkill, skillAt, skillIn, skillsOn } from "./skills.js";
 import { bookmarkOnly } from "./bookmark.js";
+import { eventOn } from "./event.js";
 
 /**
  * @typedef {object} Suggestion
@@ -38,6 +39,7 @@ import { bookmarkOnly } from "./bookmark.js";
  * @property {import("./skills.js").Skill | null} skill     the skill for AI agents this is, once it's the skill and not its page
  * @property {import("./skills.js").Skill[]} skills   the skills on the page, for picking the ones to save
  * @property {Suggestion} [own]     the skill that the page, or the highlighted text, is (subjectOf says when it's what is saved)
+ * @property {import("./event.js").EventParts | null} [event]   when and where the page's event is, in parts: for sharing it, never saved
  * @property {string} quote        the highlighted text ("" when none)
  * @property {string} linkText
  * @property {string} [favicon]
@@ -109,6 +111,7 @@ export async function captureTab(tab, hint = {}) {
   const on = page?.skills ? skillsOn(page.skills, pageUrl, { heading: page.h1, key }) : { self: skillAt(pageUrl), list: [], listing: false, not: false };
   const d = detect({ url: pageUrl, skill: on.self ? on.self.id : on.not ? null : undefined, page: page ? { meta: page.meta, jsonld: page.jsonld, canonical: page.canonical && publicUrl(page.canonical), title: page.title || tab.title, h1: page.h1, heading: page.heading } : { title: tab.title } });
   const { abstract, ...card } = cardOf(page ?? {}, pageUrl, d);
+  const event = eventOn(page?.jsonld, d.title);
   /** @type {Suggestion} */
   const s = {
     ...d,
@@ -126,6 +129,7 @@ export async function captureTab(tab, hint = {}) {
     at: Date.now(),
     skill: null,
     skills: on.list,
+    event: event ? { ...event.event, starts: event.start, ends: event.end } : null,
   };
   const { reason } = d.kind === "skill" ? d : { reason: "Skill for AI agents" };
   const own = d.ids.own ? null : on.self;
@@ -146,6 +150,6 @@ export const subjectOf = (s, kind, passage = s.mode === "selection" && !!s.quote
 
 /** What the background needs of it to save it. @param {Suggestion} s */
 export function lean(s) {
-  const { own: _o, skills: _s, ...rest } = s;
+  const { own: _o, skills: _s, event: _e, ...rest } = s;
   return rest;
 }

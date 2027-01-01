@@ -160,19 +160,20 @@ delete one in the Clipper.
 
 ## Share an event with the CFDE community
 
-<img src="images/share-event.png" width="360" alt="Share to the CFDE channel: the three steps, and the button Copy link and open the channel">
+<img src="images/share-event.png" width="360" alt="An event's page in the Clipper, with the button Share to the CFDE channel">
 
-1. Open the event's page and save it. The Clipper reads its dates and place when the page gives them. Some, such as Zoom's sign-up
-   pages, don't.
-2. Press **Share to the CFDE channel**, there or later on the event in your library.
-3. Press **Copy link and open the channel**. The [CFDE channel](https://public.smartdrugdiscovery.org/c/cfde) opens on SDD Public.
-4. Sign in there (your ORCID iD works) and join the channel.
-5. Press **Add a file or web link**, paste the link, choose who sees it, and press **Share it**.
+1. Open the event's page and press the Clipper's button.
+2. Press **Share to the CFDE channel**. You don't have to save the event first, and you can also do it later, on the event in your library.
+3. A form opens on SDD Public, filled in, with the [CFDE channel](https://public.smartdrugdiscovery.org/c/cfde) chosen. Sign in if it asks
+   you to (your ORCID iD works).
+4. Check the details and press **Send for approval**. The channel's moderators approve it, and then it is on the channel's calendar.
 
-You post it yourself. The Clipper sends nothing, and your note isn't included. For an email or another calendar, **Copy the details as
-text** gives you the name, dates, place, link and description.
+You can choose another community in the form. If you moderate the community, the event is published at once.
 
-If you moderate the channel, the same screen has a link for adding it to the channel's events.
+Some pages, such as Zoom's sign-up pages, don't give their dates or place in a form the Clipper can read. Fill in what is missing.
+
+Nothing is sent until you press the button, and your note isn't included. For an email or another calendar, **Copy the details as
+text** gives you the name, dates, place, link and description. It is there once you have saved the event.
 
 ## Take your library with you
 

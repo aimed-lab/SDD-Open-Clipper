@@ -6,7 +6,7 @@
 
 import { CHANNEL, CREDIT, LINKS, MADE } from "../lib/about.js";
 import { BUILD } from "../lib/edition.js";
-import { eventText, whenOf } from "../lib/event.js";
+import { eventText, shareLink, whenOf } from "../lib/event.js";
 import { FORMATS } from "../lib/export.js";
 import { FILE_MAX } from "../lib/import.js";
 import { NO_FOLDER, TYPES, TYPE_GROUPS, canonicalKind, labelOf } from "../lib/types.js";
@@ -284,6 +284,7 @@ function fillKind() {
   $("kept-file").hidden = !file;
   if (file) $("kept-file").href = file;
   renderMoreSkills();
+  offerPage();
   renderKind();
   renderPeople();
 }
@@ -561,7 +562,7 @@ async function onSave(ev) {
   const r = await sendSave("save", { capture: c });
   if (!r) return;
   const found = isExpert() && !isProfile();
-  saved = { ...r, kind, ids: c.ids, url: c.url, facts: c.facts, summary: c.summary, title: c.title.trim(), cover: found ? null : c.cover, line: found ? `Expert · ${titles.page || c.site}` : [typeLine(kind, kind === capture?.kind ? c.media : null), (kind === "event" && whenOf(c.facts?.start, c.facts?.end)) || (c.producer ?? c.site)].filter(Boolean).join(" · ") };
+  saved = { ...r, kind, ids: c.ids, url: c.url, facts: c.facts, event: capture?.event, summary: c.summary, title: c.title.trim(), cover: found ? null : c.cover, line: found ? `Expert · ${titles.page || c.site}` : [typeLine(kind, kind === capture?.kind ? c.media : null), (kind === "event" && whenOf(c.facts?.start, c.facts?.end)) || (c.producer ?? c.site)].filter(Boolean).join(" · ") };
   await showSaved();
 }
 
@@ -587,32 +588,32 @@ function renderDone() {
   $("done-thing").replaceChildren(typeTile(saved.kind, 22), h("div", { class: "card-words" }, [h("div", { class: "t", text: saved.title }), h("div", { class: "byline", text: saved.line })]), pic);
   $("done-thing").querySelector(".tile").classList.add("solid");
   $("undo").hidden = already || completed;
-  const event = saved.kind === "event" && saved.url ? saved : null;
-  $("share-done").hidden = !event;
-  $("share-done").onclick = () => shareSheet(event);
+  offerShare($("share-done"), saved.kind === "event" && saved.url ? saved : null, true);
 }
 
 /**
- * An event for the CFDE community. SDD Public takes it from the person, signed in there: no address fills its form in.
- * @param {{ title: string, url?: string | null, summary?: string | null, facts?: Record<string, unknown> | null } | null} e
+ * An event, for the CFDE community or another: a link to SDD Public's form with what the page said of it. Before a save,
+ * after it, and in the library.
+ * @param {HTMLElement} box @param {(Parameters<typeof shareLink>[0]) | null} e @param {boolean} [text]  with its details to copy as well
  */
-function shareSheet(e) {
-  if (!e?.url) return;
-  const url = e.url;
-  $("share-name").textContent = e.title;
-  $("share-when").textContent = [whenOf(e.facts?.start, e.facts?.end), e.facts?.where].filter(Boolean).join(" · ");
-  $("share-events").href = CHANNEL.events;
-  $("share-go").onclick = async () => {
-    // Copied first: the popup closes when the other tab opens.
-    await copy(url, "Link copied");
-    void chrome.tabs.create({ url: CHANNEL.url });
-  };
-  $("share-text").onclick = () => {
-    $("share-sheet").close();
-    void copy(eventText(e), "Details copied");
-  };
-  openSheet($("share-sheet"));
+function offerShare(box, e, text = false) {
+  box.hidden = !e;
+  box.replaceChildren(
+    ...(e
+      ? [
+          h("a", { class: "btn line wide", "data-act": "share", href: shareLink(e, CHANNEL), target: "_blank", rel: "noopener noreferrer" }, [icon("open", 16), h("span", { text: "Share to the CFDE channel" })]),
+          h("p", { class: "fine", text: "Opens a form on SDD Public, filled in. You check it and send it. You can choose another community there." }),
+          text && h("button", { type: "button", class: "btn quiet small", "data-act": "share-text", onclick: () => {
+            if ($("item-sheet").open) $("item-sheet").close();
+            void copy(eventText(e), "Details copied");
+          } }, [icon("copy", 15), h("span", { text: "Copy the details as text" })]),
+        ].filter(Boolean)
+      : []),
+  );
 }
+
+/** The event on the page, with its title as it is in the form. */
+const offerPage = () => offerShare($("share-page"), capture && kind === "event" ? { ...capture, title: $("title").value.trim() || capture.title } : null);
 
 async function undoSave() {
   if (!saved) return;
@@ -813,11 +814,8 @@ async function itemSheet(row) {
     $("item-sheet").close();
     void copy(i.url, "Link copied");
   };
-  $("item-share").hidden = canonicalKind(i.kind) !== "event" || !i.url;
-  $("item-share").onclick = () => {
-    $("item-sheet").close();
-    shareSheet(i);
-  };
+  // A highlighted passage is kept in the summary's place, and isn't what the event says of itself.
+  offerShare($("item-share"), canonicalKind(i.kind) === "event" && i.url ? { url: i.url, title: i.title, summary: i.ref.startsWith("quote:") ? null : i.summary, facts: i.facts } : null, true);
   $("item-move").onclick = () => {
     $("item-sheet").close();
     const done = async (/** @type {any} */ extra, /** @type {string} */ where) => {
@@ -1064,8 +1062,6 @@ function furnish() {
   $("already").prepend(icon("check", 20));
   $("see-library").prepend(icon("library", 17));
   $("undo").prepend(icon("undo", 16));
-  for (const id of ["share-done", "item-share", "share-go"]) $(id).prepend(icon("open", 16));
-  $("share-text").prepend(icon("copy", 16));
   $("species").append(icon("chevron", 14));
   $("more").prepend(icon("more", 20));
   $("export").prepend(icon("open", 15));
@@ -1186,6 +1182,7 @@ async function main() {
   $("title").addEventListener("input", () => {
     saveError("");
     titles[titleKey()] = $("title").value;
+    offerPage();
     if (!isExpert()) return;
     renderPeople();
     void checkAlready();

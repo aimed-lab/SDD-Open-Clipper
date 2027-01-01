@@ -21,8 +21,9 @@ copies `src/` to `dist/unpacked/` and packs it. Types are in JSDoc comments and 
 ## Events
 
 `extract.js` reads an event's start, end and place from its structured data, and `lib/event.js` puts them in words, as the page gives
-them. Sharing one is a link: SDD Public has no address that fills in its form, so the Clipper copies the event's link and opens the
-channel (`CHANNEL` in `lib/about.js`). It sends nothing.
+them. Sharing one is an ordinary link to SDD Public's form (`CHANNEL` in `lib/about.js`), which `shareLink` fills in through its address. The
+names in that address belong to the form, so they change only when the form's do. The place in parts (`Suggestion.event`) is for this link
+alone: a saved event keeps its dates and its place in words. A page that lists several events gives none of them.
 
 ## The library
 
