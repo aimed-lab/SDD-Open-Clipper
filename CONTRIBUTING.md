@@ -26,8 +26,8 @@ what is yours to give: if your employer or university owns what you write, ask t
 These are what people rely on. A change that breaks one won't be taken in.
 
 * **It reads a page only when the person asks.** No content script that runs by itself, no permission to read
-  sites.
-* **It asks only the four public databases.** Another source needs a line in `SOURCES`, the manifest's
+  sites, but for the one database that only answers an extension that has it (`cfde.cloud`).
+* **It asks only the five public databases.** Another source needs a line in `SOURCES`, the manifest's
   `connect-src`, the "Before you start" step (`src/ui/parts.js`) and [PRIVACY.md](PRIVACY.md), and a higher
   `TERMS` in `src/lib/consent.js`, so that everyone is asked again.
 * **Facts come from the databases, with a link.** Never from an AI model.
@@ -40,7 +40,7 @@ These are what people rely on. A change that breaks one won't be taken in.
 ## Where changes go
 
 This repository is the home of SDD Open Clipper: changes are made here. SDD also has an official SDD Clipper, which can
-sign in to an SDD account and sync with it. That part isn't here and isn't needed here, and changes that add it won't be
-taken in. The official one may use what is accepted here, under the same license.
+sign in to an SDD account and sync with it. This one has no account: `ACCOUNT` in `src/lib/about.js` is `null`, and a test
+keeps it so. [docs/ACCOUNT.md](docs/ACCOUNT.md) is about builds that have one. The official one may use what is accepted here, under the same license.
 
 Start a new file with the two `SPDX` lines the others have, with your own name in the first if you wrote it.

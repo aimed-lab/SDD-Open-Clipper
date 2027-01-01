@@ -2,15 +2,17 @@ cff-version: 1.2.0
 message: "If SDD Open Clipper helped your research, please cite it."
 type: software
 title: "SDD Open Clipper"
-abstract: "A browser extension for biomedical research. It looks up genes, proteins, drugs, diseases, variants, assays, papers and trials in public databases, saves what people find on the web, and exports it to reference managers."
+abstract: "A browser extension for biomedical research. It searches the data of the NIH Common Fund Data Ecosystem (CFDE), looks up genes, proteins, drugs, diseases, variants, assays, papers and trials in public databases, saves what people find on the web, and exports it to reference managers."
 authors:
-  - name: "Medeolinx, LLC"
-    website: "https://www.smartdrugdiscovery.org"
+  - family-names: "Chen"
+    given-names: "Jake"
+    affiliation: "Smart Drug Discovery Network"
 version: "0.5.1"
 license: Apache-2.0
 repository-code: "https://github.com/aimed-lab/sdd-open-clipper"
 keywords:
   - biomedical research
   - drug discovery
+  - Common Fund Data Ecosystem
   - browser extension
   - reference management

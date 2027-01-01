@@ -258,7 +258,7 @@ export function collectIds(u, page = {}) {
   if (host === "alphafold.ebi.ac.uk" && (x = /\/entry\/(?:AF-)?([A-Z0-9]{6,10})/i.exec(path)) && UNIPROT_RE.test(x[1].toUpperCase())) set("uniprot", x[1].toUpperCase());
   if (host === "pharos.nih.gov" && (x = /^\/targets\/([A-Z0-9-]{1,30})$/i.exec(path))) set(UNIPROT_RE.test(x[1].toUpperCase()) ? "uniprot" : "genecards", x[1].toUpperCase());
   if (/wikipathways\.org$/.test(host) && (x = /\b(WP\d{1,6})\b/.exec(path + u.search))) set("wikipathways", x[1]);
-  if ((x = ENSG_RE.exec(path + u.search)) && /ensembl\.org$|opentargets\.org$|proteinatlas\.org$|gtexportal\.org$/.test(host)) set("ensembl", x[1]);
+  if ((x = ENSG_RE.exec(path + u.search)) && /ensembl\.org$|opentargets\.org$|proteinatlas\.org$|gtexportal\.org$|^cfde\.cloud$/.test(host)) set("ensembl", x[1]);
   if (host === "ncbi.nlm.nih.gov" && (x = /^\/gene\/(\d{1,12})/.exec(path))) set("ncbigene", x[1]);
   if (host === "genecards.org") {
     const g = q("gene");
@@ -526,6 +526,12 @@ const ARTICLE_URL = new RegExp(
   ].join("|"),
 );
 
+/** The Workbench's pages, and what each is here. @type {Readonly<Record<string, string>>} */
+const CFDE_PAGES = Object.freeze({
+  gene: "target", protein: "target", disease: "ontology_term", phenotype: "ontology_term", anatomy: "ontology_term",
+  compound: "compound", metabolite: "compound", glycan: "compound", gene_set: "geneset", project: "dataset", collection: "dataset", file: "dataset",
+});
+
 /** Universities' own directories: scholars.example.edu/123-jane-doe, profiles.example.edu/… */
 const PROFILE_HOST = /^(profiles?|scholars?|experts?|vivo|people|faculty|researchers?|pure|directory)\.[a-z0-9.-]+$/;
 
@@ -597,6 +603,13 @@ export function inferKind(u, page, ids) {
       return is("ontology_term", "Ontology term");
   }
 
+  // The CFDE Workbench: its address says what the page is.
+  if (host === "cfde.cloud") {
+    const type = /^\/data\/processed\/entity\/([a-z_]+)\/./.exec(path)?.[1];
+    const kind = type ? CFDE_PAGES[type] : undefined;
+    if (kind) return is(kind, "CFDE Workbench record");
+  }
+
   // Projects and challenges.
   if (ids.kaggle_competition || (/(^|\.)(dreamchallenges\.org|grand-challenge\.org|zooniverse\.org|polarishub\.io)$/.test(host) && !isHome && !/\/(datasets|news|blog)\b/.test(path))) return is("project", "Challenge or project");
   if (ids.osf && !/^\/preprints\b/.test(path)) return is("project", "OSF project");
@@ -646,6 +659,9 @@ export function inferKind(u, page, ids) {
   if (!isHome && anyType("event", "educationevent", "businessevent", "socialevent", "conferenceevent", "eventseries", "courseinstance")) return is("event", "The page says it is an event");
   if ((/(^|\.)eventbrite\.[a-z.]+$/.test(host) && /^\/e\/./.test(path)) || (/(^|\.)meetup\.com$/.test(host) && /\/events\/\d/.test(path)) || (/(^|\.)(lu\.ma|luma\.com)$/.test(host) && !isHome))
     return is("event", "Event page");
+  // Where webinars and meetings are signed up for.
+  if ((/(^|\.)cvent\.com$/.test(host) && /^\/(event|events|c)\/./.test(path)) || (/(^|\.)(zoom\.us|zoomgov\.com)$/.test(host) && /^\/(webinar|meeting)\/register\/./.test(path)) || (host === "events.teams.microsoft.com" && /^\/event\/./.test(path)))
+    return is("event", "Event registration");
 
   // News: a story on a news site, or a page that is a dated article. Many sites mark every page
   // og:type "article", a professor's profile too, so that alone counts for little.
@@ -655,6 +671,9 @@ export function inferKind(u, page, ids) {
   const newsPath = /\/(news|newsroom|news-events|news-and-events|news-releases?|press|press-releases?|press-announcements|blogs?|media-cent(er|re))\/([^/]+\/)*[^/]*[a-z0-9]-[^/]*\/?$/.test(path);
   const wiki = /(^|\.)(wikipedia\.org|wikidata\.org|fandom\.com)$/.test(host);
   if (!isHome && !wiki && (newsPath || (hostIs(host, NEWS_SITES) && (article || /-[^/]*-|\d{4}/.test(path))))) return is("news", newsPath ? "News page" : "News site");
+
+  // An event on an organization's own site: /events/fall-2027-meeting, not the list of them.
+  if (!article && /\/(events?|webinars?|workshops?|conferences?|symposi(a|um))\/([^/]+\/)*[^/]*[a-z0-9]-[^/]*\/?$/.test(path) && !/\/(category|tag|type|archive|past|upcoming|page)\//.test(path) && !/^(past|upcoming|all|recorded|previous)-[a-z]+\/?$/.test(path.split("/").filter(Boolean).slice(-1)[0] ?? "")) return is("event", "Event page");
 
   // People: a profile page, or a page about one named person.
   const people = nodes.filter((j) => typesOf(j).includes("person"));
@@ -889,6 +908,12 @@ function mainNode(page) {
  * @param {PageMeta} page @param {(...keys: string[]) => string} first
  */
 function pickTitle(page, first) {
+  // "CFDE Data Portal | Gene | STAT3", under the heading "STAT3 (Gene)".
+  const workbench = /^CFDE Data Portal \| [^|]+ \| (.+)$/.exec(oneLine(page.title));
+  if (workbench) return workbench[1];
+  // Zoom's shared title is a letter: "Welcome! You are invited to join a webinar: X. After registering, you will…"
+  const invited = /^Welcome! You are invited to join a (?:webinar|meeting): (.+?)\. After registering\b/i.exec(first("og:title"));
+  if (invited) return invited[1];
   const scholarly = first("citation_title", "dc.title", "eprints.title", "bepress_citation_title");
   if (scholarly) return scholarly;
   if (page.heading) return page.heading;
@@ -940,7 +965,7 @@ export function detect({ url, page = {}, skill }) {
   const ld = mainNode(page);
   const siteName = first("og:site_name", "citation_publisher", "dc.publisher") || null;
   const title = cleanTitle(pickTitle(page, first) || u.hostname, site, siteName) || site;
-  const summary = first("citation_abstract", "dc.description", "og:description", "description", "twitter:description") || oneLine(ld?.description) || null;
+  const summary = first("citation_abstract", "dc.description", "og:description", "description", "twitter:description").replace(/^Search Common Fund program metadata and processed datasets\.\s*/, "") || oneLine(ld?.description) || null;
   const patent = kind === "patent";
   const written = [m.citation_author, m["dc.creator"], patent ? m["dc.contributor"] : [], ld?.authors, m.author, m["parsely-author"], m["article:author"]].find((l) => l?.some((a) => a && !/^https?:/i.test(a.trim()))) ?? [];
   const authors = [...new Set(written.map(oneLine).filter((a) => a && !/^https?:/i.test(a)))].slice(0, 20);

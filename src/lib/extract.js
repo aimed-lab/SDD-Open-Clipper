@@ -15,6 +15,7 @@
  *             selection: string, meta: Record<string, string[]>,
  *             jsonld: { types: string[], name?: string, description?: string, identifiers?: string[],
  *                       sameAs?: string[], authors?: string[], datePublished?: string, url?: string,
+ *                       start?: string, end?: string, place?: string,
  *                       image?: string, publisher?: string, duration?: string, stats?: Record<string, number> }[],
  *             people: PagePerson[], abstract: string, image: string, producer: string, published: string,
  *             duration: string, counts: Record<string, string>, facts: Record<string, string>,
@@ -108,6 +109,21 @@ export function extractPage() {
       if (orcid && !had.orcid) had.orcid = orcid;
     } else people.push({ name, ...(role ? { role: clip(role, 300) } : {}), ...(orcid ? { orcid } : {}) });
   };
+  /** Where an event is: "Hilton, Rockville, MD", "Online", or both. */
+  const where = (node) => {
+    const all = [].concat(node.location ?? []).slice(0, 4).map((l) => {
+      if (typeof l === "string") return l;
+      if (!l || typeof l !== "object") return "";
+      if (/virtuallocation/i.test(String(l["@type"] ?? ""))) return "Online";
+      const a = one(l.address);
+      const at = a && typeof a === "object" ? [a.addressLocality, a.addressRegion].filter((s) => typeof s === "string" && s).join(", ") : "";
+      const called = typeof l.name === "string" ? l.name : "";
+      return [called || (typeof a === "string" ? a : ""), at && !called.includes(at) ? at : ""].filter(Boolean).join(", ");
+    });
+    const mode = String(node.eventAttendanceMode ?? "");
+    if (/(online|mixed)eventattendancemode/i.test(mode) && !all.some((s) => /online/i.test(s))) all.push("Online");
+    return [...new Set(all.map((s) => clip(s, 120)).filter(Boolean))].join(" and ");
+  };
   const visit = (node, depth) => {
     if (!node || typeof node !== "object" || depth > 4 || jsonld.length >= 12) return;
     if (Array.isArray(node)) {
@@ -128,6 +144,9 @@ export function extractPage() {
         authors: names(node.author || node.creator).slice(0, 20),
         datePublished: clip(node.datePublished || node.uploadDate || node.startDate || node.dateCreated || "", 40) || undefined,
         url: clip(typeof node.url === "string" ? node.url : "", 600) || undefined,
+        start: clip(typeof node.startDate === "string" ? node.startDate : "", 40) || undefined,
+        end: clip(typeof node.endDate === "string" ? node.endDate : "", 40) || undefined,
+        place: node.startDate ? clip(where(node), 160) || undefined : undefined,
         image: address(node.thumbnailUrl) || address(node.image) || undefined,
         publisher: names(node.publisher || node.provider || node.productionCompany || node.partOfSeries)[0] || undefined,
         duration: typeof node.duration === "string" ? clip(node.duration, 40) : undefined,

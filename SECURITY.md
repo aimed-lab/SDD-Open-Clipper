@@ -7,7 +7,7 @@ certain page, send that page or a small copy of it.
 What we most want to hear about:
 
 * a web page that gets its own code to run in the extension, or reads what is in the library
-* a request to anywhere but the four databases, apart from a picture that is shown
+* a request to anywhere but the five databases, apart from a picture that is shown
 * anything read from a page before the person asks
 
 Fixes go into the latest version only.

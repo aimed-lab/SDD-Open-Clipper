@@ -32,6 +32,8 @@ const PAGES = {
     <meta name="citation_author" content="Rivera, Ana"><meta name="citation_author" content="Okafor, David">
     <meta name="citation_journal_title" content="Example Journal of Neuroimmunology"><meta name="citation_publication_date" content="2026/12/01">
     <meta name="description" content="Microglia gather around plaques, and need the receptor to do so."></head><body><h1>A second paper about microglia</h1></body></html>`,
+  "/event": `<!doctype html><html lang="en"><head><title>Example all-hands meeting</title>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Example all-hands meeting","startDate":"2027-03-02T09:00:00-05:00","endDate":"2027-03-03T17:00:00-05:00","location":{"@type":"Place","name":"Example Hotel","address":{"addressLocality":"Rockville","addressRegion":"MD"}},"description":"Data centers meet to plan the year."}</script></head><body><h1>Example all-hands meeting</h1></body></html>`,
 };
 const server = createServer((req, res) => {
   const body = PAGES[req.url ?? ""];
@@ -45,7 +47,7 @@ execFileSync(process.execPath, [join(root, "scripts", "build.mjs")], { stdio: "i
 const ext = join(tmpdir(), `open-clipper-try-${process.pid}`);
 cpSync(join(root, "dist", "unpacked"), ext, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(ext, "manifest.json"), "utf8"));
-writeFileSync(join(ext, "manifest.json"), JSON.stringify({ ...manifest, host_permissions: ["http://127.0.0.1/*"] }));
+writeFileSync(join(ext, "manifest.json"), JSON.stringify({ ...manifest, host_permissions: [...manifest.host_permissions, "http://127.0.0.1/*"] }));
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? "/usr/bin/chromium", headless: true, pipe: true, enableExtensions: [ext], args: ["--no-sandbox", "--no-first-run", "--disable-gpu"] });
 try {
@@ -92,16 +94,20 @@ try {
   await popup.waitForFunction(() => /triggering receptor/i.test(document.getElementById("look-body")?.textContent ?? ""), { timeout: 10_000 });
   await sleep(800);
   await shot("2-look-up");
-  check(asked.length > 0 && asked.every((h) => /^(eutils\.ncbi\.nlm\.nih\.gov|rest\.uniprot\.org|www\.ebi\.ac\.uk|clinicaltrials\.gov)$/.test(h)), "Look up asks the four public databases, and nobody else");
+  check(/^CFDE resources/.test(await popup.$eval("#look-body [data-part]", (e) => (e.textContent ?? "").trim())), "what the CFDE Workbench has comes first");
+  check(asked.length > 0 && asked.every((h) => /^(cfde\.cloud|eutils\.ncbi\.nlm\.nih\.gov|rest\.uniprot\.org|www\.ebi\.ac\.uk|clinicaltrials\.gov)$/.test(h)), "Look up asks the five public databases, and nobody else");
 
-  await page.goto(`${site}/paper`);
-  await popup.bringToFront();
-  await popup.evaluate(async (url) => {
-    const { captureTab } = await import(/** @type {any} */ ("/lib/capture.js"));
-    const [tab] = await chrome.tabs.query({ url });
-    await chrome.storage.session.set({ pending: { ...(await captureTab(tab, {})), at: Date.now() } });
-  }, `${site}/paper`);
-  await open();
+  const clip = async (/** @type {string} */ path) => {
+    await page.goto(`${site}${path}`);
+    await popup.bringToFront();
+    await popup.evaluate(async (url) => {
+      const { captureTab } = await import(/** @type {any} */ ("/lib/capture.js"));
+      const [tab] = await chrome.tabs.query({ url });
+      await chrome.storage.session.set({ pending: { ...(await captureTab(tab, {})), at: Date.now() } });
+    }, `${site}${path}`);
+    await open();
+  };
+  await clip("/paper");
   check((await text("#folder-path")) === "Research › Papers", "a paper's page is known as one, and has a place to go");
   await shot("3-save");
   await press("#save-btn");
@@ -146,6 +152,20 @@ try {
   await open();
   const kept = await popup.evaluate(() => chrome.runtime.sendMessage({ type: "state" }));
   check(kept.items.length === 1, "and there when the popup is opened again");
+  await clip("/event");
+  check(/Mar 2 to 3, 2027/.test(await text("#figures")) && /Rockville/.test(await text("#figures")), "an event's page is read with its dates and place");
+  await press("#save-btn");
+  await popup.waitForSelector("#done:not([hidden])", { timeout: 10_000 });
+  await shot("11-event-saved");
+  await press("#share-done");
+  await shot("12-share");
+  await press("#share-go");
+  await sleep(500);
+  const opened = browser.targets().map((t) => t.url());
+  check(opened.some((u) => u.includes("public.smartdrugdiscovery.org/c/cfde")), "and sharing it opens the CFDE channel");
+  await open();
+  await press("#more");
+  await shot("13-menu");
   const welcome = (await browser.pages()).find((p) => p.url().includes("/welcome/"));
   if (welcome) {
     await welcome.setViewport({ width: 1100, height: 800 });

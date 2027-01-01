@@ -21,7 +21,22 @@ export const LINKS = Object.freeze({
 });
 
 /** Whose it is, in one line. */
-export const CREDIT = Object.freeze({ text: "© 2026 Medeolinx, LLC", url: "https://www.smartdrugdiscovery.org" });
+export const CREDIT = Object.freeze({ text: "© 2026 Smart Drug Discovery Network", url: "https://www.smartdrugdiscovery.org" });
+
+/** Who made it, and that anyone can read, use and change it. */
+export const MADE = Object.freeze({ text: "Open source, created by Dr. Jake Chen", url: REPO });
+
+/**
+ * Where a clipped event can be shared: the CFDE community's page on SDD Public. Its members add a link themselves, on the
+ * page's Shelf; the Clipper only opens it. Nothing is sent there.
+ */
+export const CHANNEL = Object.freeze({ name: "CFDE channel", place: "SDD Public", url: "https://public.smartdrugdiscovery.org/c/cfde?tab=shelf", events: "https://public.smartdrugdiscovery.org/c/cfde?tab=manage&section=events" });
+
+/**
+ * The account the library can be copied to. None in this repository's build: docs/ACCOUNT.md says what turning it on takes.
+ * @type {import("./account.js").AccountConfig | null}
+ */
+export const ACCOUNT = null;
 
 /**
  * Who is asking, for NCBI: it wants every program to say its name and an address it can write to before it blocks

@@ -10,8 +10,9 @@ import { getLocal, setLocal } from "./store.js";
 /**
  * Raise it when what's read, kept or sent changes: everyone is told, and asked, again.
  * 1: what the agreement in ui/parts.js says.
+ * 2: what's looked up is asked of the CFDE Workbench as well.
  */
-export const TERMS = 1;
+export const TERMS = 2;
 
 const said = async () => (await getLocal("agreed", { v: 0 })).v;
 

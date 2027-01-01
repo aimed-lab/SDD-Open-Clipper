@@ -15,6 +15,7 @@ import { collectIds } from "./detect.js";
 
 /** Who answers, and where people read about them. */
 export const SOURCES = Object.freeze({
+  cfde: { name: "the CFDE Workbench", at: "https://cfde.cloud", about: "data of the NIH Common Fund programs: files, biosamples, projects, gene sets" },
   ncbi: { name: "NCBI", at: "https://eutils.ncbi.nlm.nih.gov", about: "genes, diseases, papers in PubMed, variants, data sets in GEO, assays in PubChem" },
   uniprot: { name: "UniProt", at: "https://rest.uniprot.org", about: "proteins" },
   chembl: { name: "ChEMBL", at: "https://www.ebi.ac.uk", about: "drugs, and what they act on" },
@@ -22,6 +23,8 @@ export const SOURCES = Object.freeze({
 });
 
 const EUTILS = `${SOURCES.ncbi.at}/entrez/eutils`;
+/** What the search page of the CFDE Workbench asks itself. Like ChEMBL's index it isn't documented, and may change. */
+const WORKBENCH = `${SOURCES.cfde.at}/api/trpc`;
 const CHEMBL = `${SOURCES.chembl.at}/chembl/api/data`;
 /** The search index behind ChEMBL's own website. */
 const CHEMBL_INDEX = `${SOURCES.chembl.at}/chembl/interface_api/es_proxy/es_data/get_es_data`;
@@ -60,12 +63,13 @@ export const QUERY_MAX = 200;
  * @property {import("./cite.js").Paper} [paper]      what a citation needs
  *
  * @typedef {object} Part  one group of the answer
- * @property {"best" | "drugs" | "papers" | "trials" | "assays" | "datasets"} key
+ * @property {"cfde" | "best" | "drugs" | "papers" | "trials" | "assays" | "datasets"} key
  * @property {"asking" | "done" | "failed"} state
  * @property {Finding[]} items
  * @property {number} total
  * @property {string} [more]       all of them, at the source
- * @property {string} [of]         "drugs": what they act on
+ * @property {string} [of]         "drugs": what they act on; "cfde": the name it was found by, when that isn't what was typed
+ * @property {{ label: string, n: number, url: string }[]} [held]  "cfde": how much there is of each kind of data
  * @property {string} [missed]     "best": a database that didn't answer, so what it knows may be missing
  * @property {string} [against]    "drugs": the disease they are for
  *
@@ -166,7 +170,7 @@ export function asker({ fetch: get = (u, i) => fetch(u, i), signal = null, key =
     return get(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal: signal ? AbortSignal.any([signal, limit]) : limit, ...init });
   };
   const good = (/** @type {Response} */ r) => {
-    if (!r.ok) throw new Error(`${new URL(r.url || "https://source").hostname} answered ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(`${new URL(r.url || "https://source").hostname} answered ${r.status}`), { status: r.status });
     return r;
   };
   /** @param {string} url */
@@ -889,11 +893,120 @@ export function variantFinding(d, rs) {
 }
 
 // ---------------------------------------------------------------------------
+// The data of the Common Fund programs (CFDE)
+// ---------------------------------------------------------------------------
+
+/** What the Workbench has pages for that is a thing with a name, and what that is here; of two by one name, the first here: "ALS" is a disease before it is a gene. @type {Readonly<Record<string, [kind: string, label: string]>>} */
+const CFDE_THINGS = Object.freeze({
+  disease: ["ontology_term", "Disease"], compound: ["compound", "Compound"], metabolite: ["compound", "Metabolite"], gene: ["target", "Gene"], protein: ["target", "Protein"],
+  anatomy: ["ontology_term", "Anatomy"], phenotype: ["ontology_term", "Phenotype"], glycan: ["compound", "Glycan"],
+});
+/** The data itself, in the order people look for it. Genes and the like are left out: most of them are only tied to what was typed. */
+const CFDE_DATA = /** @type {const} */ ([["project", "project"], ["file", "file"], ["biosample", "biosample"], ["subject", "subject"], ["gene_set", "gene set"]]);
+const ofTypes = (/** @type {string[]} */ types) => types.map((t) => `type:${t}`).join(" OR ");
+
+/** @param {string} q @param {string} [type] */
+const workbenchPage = (q, type) => `${SOURCES.cfde.at}/data/processed/search/${enc(q)}${type ? `/${type}` : ""}`;
+
+/** Every name of a thing there: its synonyms are a list written out as text. @param {any} d @returns {string[]} */
+function cfdeNames(d) {
+  /** @type {unknown} */
+  let more = [];
+  try {
+    more = JSON.parse(String(d.a_synonyms || "[]"));
+  } catch {
+    /* only its label, then */
+  }
+  return [line(d.a_label), ...list(more).map(line)].filter(Boolean);
+}
+
+/** What a project is about, in a line: many are called only by a number. @param {any} d */
+function cfdeTitle(d) {
+  const label = line(d.a_label);
+  if (/[a-z].* .*[a-z]/i.test(label)) return label;
+  // Its first sentence, without the heading some begin with ("BACKGROUND: ...").
+  const first = line(d.a_description).replace(/^(?:background|goals?|objectives?|introduction|abstract|summary)\s*[:.]\s*/i, "").split(/(?<=[a-z)\]]{2}[.?!])\s/i)[0];
+  const short = first.length > 130 ? `${first.slice(0, 130).replace(/\s+\S*$/, "")}…` : first.replace(/\.$/, "");
+  return capital(short) || label;
+}
+
+/** @param {any} d what the Workbench says @returns {Finding} */
+export function cfdeFinding(d) {
+  const type = String(d.type);
+  const url = `${SOURCES.cfde.at}/data/processed/entity/${enc(type)}/${enc(String(d.slug || d.id))}`;
+  const label = line(d.a_label);
+  const text = line(d.a_description);
+  const program = line(d.m2o_dcc?.a_label);
+  const thing = CFDE_THINGS[type];
+  const kind = thing ? thing[0] : type === "gene_set" ? "geneset" : "dataset";
+  const title = thing ? (kind === "target" ? label : capital(label)) : type === "gene_set" ? label.replace(/_/g, " ") : cfdeTitle(d);
+  const entrez = /^\d+$/.test(d.a_entrez ?? "") ? String(d.a_entrez) : "";
+  const pubchem = /^PUBCHEM:(\d+)$/i.exec(d.a_pubchem ?? "")?.[1] ?? "";
+  // It writes UBERON:0002113 as UBERON:2113 in places.
+  const term = [d.a_id, d.a_uberon].map((x) => /^(DOID|HP|UBERON|MONDO):(\d+)$/.exec(String(x ?? ""))).filter((m) => !!m).map((m) => `${m[1]}:${m[1] === "DOID" ? m[2] : m[2].padStart(7, "0")}`)[0] ?? "";
+  return {
+    id: `cfde:${type}:${d.slug || d.id}`,
+    kind,
+    title,
+    by: [thing ? thing[1] : type === "gene_set" ? "Gene set" : capital(type), program, !thing && title !== label && type !== "gene_set" ? label : ""].filter(Boolean).join(" · "),
+    text: text === title ? "" : text,
+    facts: [],
+    url,
+    source: "CFDE Workbench",
+    links: [{ name: "CFDE Workbench", url }],
+    capture: {
+      mode: "page", url, kind, title: thing && type === "gene" && text ? `${label} (${text})` : title, summary: text || null,
+      ids: { ...(type === "gene" && d.a_ensembl ? { ensembl: String(d.a_ensembl) } : {}), ...(type === "gene" && entrez ? { ncbigene: entrez } : {}), ...(pubchem ? { pubchem } : {}), ...(kind === "ontology_term" && term ? { curie: term } : {}) },
+      producer: program || null, site: "CFDE Workbench",
+    },
+  };
+}
+
+/**
+ * What the Common Fund programs have on something: how much data, the thing's own page, and the projects and gene
+ * sets that fit best. The Workbench orders by how connected a thing is, so what's called by the words is picked out here.
+ * @param {Asker} on @param {string} q
+ */
+async function commonFund(on, q) {
+  const ask = async (/** @type {string} */ what, /** @type {object} */ input) => (await on.json(`${WORKBENCH}/${what}?input=${enc(JSON.stringify(input))}`))?.result?.data ?? {};
+  const find = async (/** @type {string[]} */ types, /** @type {number} */ size) => list((await ask("search", { search: q, size, facet: [ofTypes(types)] })).items);
+  const want = sameName(q);
+  const [counts, genes, things, studies, sets] = await Promise.all([
+    // It answers "not found" when there's nothing.
+    ask("types", { search: q }).catch((e) => {
+      if (e.status === 404) return {};
+      throw e;
+    }),
+    // Apart, or the thousands of genes tied to a drug would leave no room for the drug.
+    find(["gene"], 20),
+    find(Object.keys(CFDE_THINGS).filter((t) => t !== "gene"), 20),
+    find(["project"], 8),
+    find(["gene_set"], 8),
+  ]);
+  const order = Object.keys(CFDE_THINGS);
+  const named = [...genes, ...things]
+    .filter((d) => CFDE_THINGS[d.type] && cfdeNames(d).some((n) => sameName(n) === want))
+    .sort((a, b) => Number(sameName(line(b.a_label)) === want) - Number(sameName(line(a.a_label)) === want) || order.indexOf(a.type) - order.indexOf(b.type));
+  const about = studies.filter((d) => line(d.a_description).length > 40 || /[a-z].* .*[a-z]/i.test(line(d.a_label)));
+  const fitting = sets.filter((d) => plain(d.a_label).includes(plain(q)));
+  const seen = new Set();
+  const items = [...named.slice(0, 1), ...about.slice(0, 2), ...fitting.slice(0, 1), ...about.slice(2, 3)].map(cfdeFinding).filter((f) => !seen.has(f.title) && seen.add(f.title)).slice(0, 4);
+  const many = new Map(list(counts.types).map((t) => [String(t.key), Number(t.doc_count) || 0]));
+  return {
+    items,
+    total: Number(counts.total) || 0,
+    more: workbenchPage(q),
+    held: CFDE_DATA.flatMap(([type, one]) => (many.get(type) ? [{ label: many.get(type) === 1 ? one : `${one}s`, n: many.get(type) ?? 0, url: workbenchPage(q, type) }] : [])),
+    named: named.length > 0,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // The whole answer
 // ---------------------------------------------------------------------------
 
 /** @type {Readonly<Record<Part["key"], string>>} */
-export const PART_NAMES = Object.freeze({ best: "", drugs: "Drugs", papers: "Papers", trials: "Clinical trials", assays: "Assays", datasets: "Data sets" });
+export const PART_NAMES = Object.freeze({ cfde: "CFDE", best: "", drugs: "Drugs", papers: "Papers", trials: "Clinical trials", assays: "Assays", datasets: "Data sets" });
 
 /**
  * Looks something up. Each part comes as soon as its database answers (`tell`), and one that fails says
@@ -904,7 +1017,7 @@ export const PART_NAMES = Object.freeze({ best: "", drugs: "Drugs", papers: "Pap
 export async function lookUp(asked, { on, species = "human", tell }) {
   const sp = speciesOf(species);
   const { kind, value, q } = asked;
-  /** @param {Part["key"]} key @param {() => Promise<{ items: Finding[], total: number, more?: string, of?: string, against?: string, missed?: string }>} job */
+  /** @param {Part["key"]} key @param {() => Promise<{ items: Finding[], total: number, more?: string, of?: string, against?: string, missed?: string, held?: Part["held"] }>} job */
   const part = async (key, job) => {
     tell({ key, state: "asking", items: [], total: 0 });
     try {
@@ -918,6 +1031,30 @@ export async function lookUp(asked, { on, species = "human", tell }) {
   };
   const only = (/** @type {Finding | null | undefined} */ f) => ({ items: f ? [f] : [], total: f ? 1 : 0 });
   const actingOn = (/** @type {{ symbol: string, accession: string } | null} */ g) => (g ? part("drugs", async () => ({ ...(await drugsFor(on, g.accession)), of: g.symbol })) : null);
+
+  /**
+   * What the Common Fund programs have on it. When the Workbench has nothing by the name typed, the thing's own name,
+   * as the best answer gives it, is tried as well: "Gleevec" is imatinib there.
+   * @param {string} name @param {Promise<Finding[]> | null} [known]
+   */
+  const common = (name, known = null) =>
+    part("cfde", async () => {
+      const { named, ...first } = await commonFund(on, name);
+      if (!known) return first;
+      if (first.total) tell({ key: "cfde", state: "done", ...first });
+      const best = await known;
+      // The same thing under the same identifiers, so a clip of it from here and one from there are one clip.
+      const joined = (/** @type {Finding[]} */ items) =>
+        items.map((f) => {
+          const same = best.find((b) => b.capture && f.kind !== "dataset" && f.kind !== "geneset" && ((b.capture.ids?.ncbigene && b.capture.ids.ncbigene === f.capture?.ids?.ncbigene) || sameName(b.title) === sameName(f.title)));
+          return same && f.capture ? { ...f, capture: { ...f.capture, kind: same.capture.kind, ids: same.capture.ids } } : f;
+        });
+      first.items = joined(first.items);
+      const own = best.find((f) => ["target", "drug", "compound", "ontology_term"].includes(f.kind))?.title;
+      if (named || !own || sameName(own) === sameName(name)) return first;
+      const { named: there, ...second } = await commonFund(on, own).catch(() => ({ ...first, named: false }));
+      return there || (!first.total && second.total) ? { ...second, items: joined(second.items), of: own } : first;
+    });
 
   /** The gene with what UniProt adds. @param {NonNullable<Awaited<ReturnType<typeof geneCalled>>>} hit @param {string} s */
   const whole = async (hit, s) => {
@@ -961,6 +1098,7 @@ export async function lookUp(asked, { on, species = "human", tell }) {
         const { ids } = await on.search("gds", `${value}[ACCN] AND gse[ETYP]`, 1);
         return only((await on.about("gds", ids)).map(datasetFinding)[0]);
       }),
+      common(value),
       part("papers", () => papers(on, value)),
     ]);
     return;
@@ -970,7 +1108,7 @@ export async function lookUp(asked, { on, species = "human", tell }) {
       const m = await moleculeAt(on, value);
       return only(m ? await drugWith(on, m) : null);
     });
-    if (f && f.title !== value) await Promise.all([part("papers", () => papers(on, f.title)), part("trials", () => trials(on, f.title))]);
+    if (f && f.title !== value) await Promise.all([common(f.title, Promise.resolve([f])), part("papers", () => papers(on, f.title)), part("trials", () => trials(on, f.title))]);
     return;
   }
   if (kind === "uniprot" || kind === "ensembl" || kind === "ncbigene") {
@@ -992,7 +1130,7 @@ export async function lookUp(asked, { on, species = "human", tell }) {
       about = g?.about ?? null;
       return only(g?.finding);
     });
-    if (f) await Promise.all([actingOn(about), part("papers", () => papers(on, f.title)), part("assays", () => assays(on, `"${f.title}"`)), part("datasets", () => datasets(on, [f.title]))]);
+    if (f) await Promise.all([common(f.title, Promise.resolve([f])), actingOn(about), part("papers", () => papers(on, f.title)), part("assays", () => assays(on, `"${f.title}"`)), part("datasets", () => datasets(on, [f.title]))]);
     return;
   }
 
@@ -1094,6 +1232,7 @@ export async function lookUp(asked, { on, species = "human", tell }) {
     : null;
   await Promise.all([
     best,
+    isSyntax(q) ? null : common(q, best),
     // PubMed and ClinicalTrials.gov know a disease's and a drug's other names themselves. A gene's they don't.
     called.then(({ gene }) => part("papers", () => papers(on, gene ? `(${q}) OR (${gene})` : q))),
     part("trials", () => trials(on, q)),

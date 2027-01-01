@@ -8,6 +8,7 @@
 import { canonicalKind, labelOf } from "./types.js";
 import { isoDate, publicUrl } from "./detect.js";
 import { formatTime } from "./time.js";
+import { whenOf } from "./event.js";
 import { evidenceOf, looksLikeName, tidyName } from "./people.js";
 
 const oneLine = (/** @type {unknown} */ s) => String(s ?? "").replace(/\s+/g, " ").trim();
@@ -122,6 +123,9 @@ export function cardOf(page, url, d) {
   /** @type {Record<string, string>} */
   const facts = {};
   for (const [k, v] of Object.entries(page.facts ?? {})) if (oneLine(v)) facts[k] = oneLine(v).slice(0, 80);
+  // An event: when and where, and its first day is its date (not the day the page was put up).
+  const event = d.kind === "event" ? (page.jsonld ?? []).find((j) => j.start) : null;
+  for (const [k, v] of Object.entries({ start: event?.start, end: event?.end, where: event?.place })) if (oneLine(v)) facts[k] = oneLine(v).slice(0, 80);
   const site = oneLine(m["og:site_name"]?.[0]) || null;
   // Who put it out: the journal for a paper, the channel for a video, the outlet for a story, the sponsor for a trial.
   const producer = oneLine(page.producer) || oneLine(m["dc.contributor.assignee"]?.[0]) || oneLine(d.journal) || oneLine(m.citation_publisher?.[0] ?? m["dc.publisher"]?.[0]) || oneLine((page.jsonld ?? []).find((j) => j.publisher)?.publisher) || site;
@@ -136,7 +140,7 @@ export function cardOf(page, url, d) {
     seconds,
     // The page's own abstract, when the description is that text cut short or missing.
     abstract: abstract && abstract.length > (d.summary?.length ?? 0) ? abstract : null,
-    published: oneLine(page.published) || d.published || oneLine(main?.datePublished) || null,
+    published: oneLine(event?.start) || oneLine(page.published) || d.published || oneLine(main?.datePublished) || null,
   };
 }
 
@@ -156,6 +160,9 @@ const sentence = (/** @type {unknown} */ s) => oneLine(s).charAt(0).toUpperCase(
 export function figures({ stats, facts, seconds }) {
   const out = [];
   const f = facts ?? {};
+  const when = whenOf(f.start, f.end);
+  if (when) out.push({ key: "when", value: when, label: "", title: "When, as the event's page says it" });
+  if (f.where) out.push({ key: "where", value: oneLine(f.where), label: "", title: "Where" });
   if (f.status) out.push({ key: "status", value: sentence(f.status), label: "", title: "Status" });
   if (f.phase) out.push({ key: "phase", value: oneLine(f.phase).replace(/^phase\s*/i, "Phase "), label: "", title: "Phase" });
   const people = toNumber(oneLine(f.enrollment).replace(/\s*(participants?|patients?|subjects?).*$/i, ""));

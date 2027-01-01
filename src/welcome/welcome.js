@@ -3,7 +3,7 @@
 // @ts-check
 // The page that opens once, when the Clipper is added: pin it, press it, find it again.
 
-import { CREDIT, LINKS } from "../lib/about.js";
+import { CREDIT, LINKS, MADE } from "../lib/about.js";
 import { TYPES, homePath } from "../lib/types.js";
 import { icon } from "../ui/icons.js";
 import { agreement, h, pinIcon, typeTile } from "../ui/parts.js";
@@ -34,6 +34,8 @@ function fill() {
   $("privacy").href = LINKS.privacy;
   $("credit").href = CREDIT.url;
   $("credit").textContent = CREDIT.text;
+  $("made").href = MADE.url;
+  $("made").textContent = MADE.text;
   for (const [kind, w] of /** @type {[string, string][]} */ ([["paper", "78%"], ["expert", "52%"], ["trial", "66%"]])) {
     const bar = h("i");
     bar.style.width = w;

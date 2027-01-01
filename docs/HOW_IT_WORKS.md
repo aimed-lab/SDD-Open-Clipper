@@ -18,6 +18,12 @@ copies `src/` to `dist/unpacked/` and packs it. Types are in JSDoc comments and 
    `doi:10.1038/s41586-020-2012-7`, or from its address when it has none.
 7. `background.js` writes it to the browser's storage, and is the only one that does.
 
+## Events
+
+`extract.js` reads an event's start, end and place from its structured data, and `lib/event.js` puts them in words, as the page gives
+them. Sharing one is a link: SDD Public has no address that fills in its form, so the Clipper copies the event's link and opens the
+channel (`CHANNEL` in `lib/about.js`). It sends nothing.
+
 ## The library
 
 The library is a list of entries in `chrome.storage.local`, oldest first (`lib/queue.js`). Each is one of two:
@@ -57,6 +63,12 @@ what it is still comes from the database for that kind of thing.
 A gene's own symbol, such as `CAD`, gives the gene first. When most of those papers mean a disease by it, here coronary
 artery disease, the disease joins it a few seconds later.
 
+The CFDE Workbench is asked first, by what its own search page asks itself. That isn't documented and may change; when it fails, that
+part of the answer says so and the rest goes on. `commonFund()` asks four things at once: how much there is of each type, the things
+by that name, projects, and gene sets. The Workbench puts the most connected things first, so only a thing whose name or synonym
+is what was typed is shown as its page. When it has none, the best answer's own name is tried too, which is how `Gleevec` finds
+imatinib there. It sends no CORS header, so the browser lets the extension read its answers only with the host permission below.
+
 ChEMBL is asked in two ways. The search index behind its own website answers in about a second, but isn't documented
 and may change. Its documented service can take half a minute or give up. So the index is asked first, and the
 service when the index fails. When neither answers, the popup says so.
@@ -80,8 +92,9 @@ service when the index fails. When neither answers, the popup says so.
 | `contextMenus` | "Look up", "Save page", "Save link", "Save highlighted text" and "Quick save". |
 | `storage`, `unlimitedStorage` | Keep the library, which can pass the usual 10 MB. |
 | `alarms` | Forget the last look-up answer after half an hour. |
+| `https://cfde.cloud/*` (host) | Read the CFDE Workbench's answers to a look-up. No script runs in its pages because of it. |
 
-There are no host permissions, so it can't read a site by itself.
+That is the only host permission, so it can't read any other site by itself.
 
 ## Tests
 
@@ -90,5 +103,5 @@ real one, with sample answers from `scripts/databases.mjs`: no test asks the rea
 
 ## The official SDD Clipper
 
-SDD's own Clipper can also sign in to an SDD account and sync the library with it. That part isn't here, and nothing here
-needs it.
+SDD's own Clipper can also sign in to an SDD account and sync the library with it. Nothing here needs that. A build of this one can
+copy the library to an account, which is off here: [ACCOUNT.md](ACCOUNT.md).

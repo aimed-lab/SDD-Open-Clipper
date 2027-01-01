@@ -13,6 +13,8 @@ import { filedAlready, makePlace, pathOf, placeFor, samePerson, sameThing } from
 import { evidenceOf, looksLikeName, tidyName, withEvidence } from "./lib/people.js";
 import { asSkill } from "./lib/skills.js";
 import { agree, agreed, agreedBefore } from "./lib/consent.js";
+import { ACCOUNT } from "./lib/about.js";
+import { accountState, send as sendToAccount, signIn, signOut } from "./lib/account.js";
 import { all, edit, enqueue, entryOf } from "./lib/queue.js";
 import { exportAs } from "./lib/export.js";
 import { importFrom } from "./lib/import.js";
@@ -104,7 +106,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 // "clip PD-L1" in the address bar.
-chrome.omnibox?.setDefaultSuggestion({ description: "Look up “%s” in NCBI, UniProt, ChEMBL and ClinicalTrials.gov" });
+chrome.omnibox?.setDefaultSuggestion({ description: "Look up “%s” in the CFDE Workbench, NCBI, UniProt, ChEMBL and ClinicalTrials.gov" });
 chrome.omnibox?.onInputEntered.addListener((text) => void openLookup(text));
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
@@ -274,6 +276,8 @@ async function keep({ ops, folder }, items, auto) {
   // `made`: the folders these clips needed, so undoing them takes those back too.
   const made = ops.map((o) => o.key);
   await enqueue([...ops, ...items], (op) => (op.op === "folder.create" ? {} : { auto, made }));
+  // In a minute, so that a clip taken back at once never leaves.
+  if (ACCOUNT) await chrome.alarms.create("account", { delayInMinutes: 1 });
   if (auto && folder) await setPrefs({ places: { ...((await prefs()).places ?? {}), [items[0].kind]: folder } });
 }
 
@@ -454,6 +458,22 @@ const handlers = {
   },
   save: async (msg) => ((await agreed()) ? save(msg) : NOT_YET),
   saveMany: async (msg) => ((await agreed()) ? saveMany(msg) : NOT_YET),
+  /** The account the library is copied to, in a build that has one (lib/account.js). */
+  account: accountState,
+  async accountIn() {
+    if (!(await agreed())) return NOT_YET;
+    await signIn();
+    await sendToAccount();
+    return { ok: true };
+  },
+  async accountSend() {
+    await sendToAccount();
+    return accountState();
+  },
+  async accountOut() {
+    await signOut();
+    return { ok: true };
+  },
   /** Everything kept here about one item, for its sheet. */
   async item(msg) {
     const m = await view();
@@ -547,6 +567,8 @@ const handlers = {
 
 /** All that the note in a page may ask: its two buttons. Everything else is for the Clipper's own pages. */
 const FROM_A_PAGE = new Set(["undo", "openLibrary"]);
+
+if (ACCOUNT) chrome.alarms.onAlarm.addListener((a) => a.name === "account" && void sendToAccount());
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !msg || typeof msg.type !== "string" || !Object.hasOwn(handlers, msg.type)) return false;

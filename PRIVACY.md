@@ -10,9 +10,10 @@ This page is about the extension as it is in this repository. Someone else's ver
 
 * Only the page you use it on, when you press its toolbar button, its keyboard shortcut or its right-click
   menu. It then shows you what it would save. It has no access to your other pages, and doesn't run in the
-  background on the sites you visit.
+  background on the sites you visit. Your browser lists one site it may read, `cfde.cloud`: it needs that to get the
+  CFDE Workbench's answers to your look-ups, and uses it for nothing else.
 * From that page: its address and title; the names of its authors, or of the person it is about; its publisher
-  or producer and its dates; its abstract or description; the address of its cover picture; the figures it shows
+  or producer and its dates; for an event, when and where it is; its abstract or description; the address of its cover picture; the figures it shows
   about itself (for example citations, views, or a trial's phase and status); identifiers such as a DOI; any
   skills for AI agents on it: their text (name, description, license, instructions) and addresses; and the text
   you highlighted or the link you chose, if any.
@@ -24,9 +25,12 @@ This page is about the extension as it is in this repository. Someone else's ver
 ## What it looks up, and who is asked
 
 * When you press Enter or Go in Look up, or choose Look up for highlighted words, your browser sends those words
-  straight to the public databases that can answer: NCBI (genes, diseases, PubMed, variants, GEO and PubChem, at the
+  straight to the public databases that can answer: the CFDE Workbench (`cfde.cloud`, data of the NIH Common Fund
+  programs), NCBI (genes, diseases, PubMed, variants, GEO and PubChem, at the
   U.S. National Library of Medicine), UniProt, ChEMBL (at EMBL-EBI) and ClinicalTrials.gov. Nothing is sent while you
   type.
+* When the CFDE Workbench has nothing by the name you typed, it is asked again with the name another database gives for
+  it (imatinib for Gleevec).
 * They get your words, the organism you chose, that SDD Open Clipper is asking, and what any website gets when
   your browser opens it, such as your internet address. NCBI also gets the contact address of the people who
   make this extension, never yours. Each handles what it gets under its own privacy policy.
@@ -37,6 +41,8 @@ This page is about the extension as it is in this repository. Someone else's ver
 ## What it sends besides
 
 * Nothing. No browsing history, no analytics, no advertising, no selling or transferring data.
+* When you press Share to the CFDE channel on an event, it copies the event's link and opens the channel on SDD Public in
+  a new tab. What you post there, you post yourself, under SDD Public's own privacy policy.
 * Pictures it shows you (a cover picture, a site's icon) are loaded from the sites they are on, as your browser
   loads any picture. Those sites aren't told which page or extension asked for them.
 

@@ -186,10 +186,14 @@ button.row:hover { background: var(--hover); }
 .pair { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .tip { display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 12px; border-radius: 14px; background: var(--warn-soft); color: var(--warn); font-size: 13px; line-height: 1.4; }
 .tip p { flex: 1; }
+.account { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 13px; line-height: 1.4; }
+.account .pair { align-items: center; }
 
 /* --- Look up --- */
 #look-body { display: grid; gap: 14px; }
 .jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.held { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.held .chip { text-decoration: none; }
 .jump .chip:disabled { background: var(--hover); color: var(--muted); }
 .jump .chip:disabled:hover { box-shadow: none; }
 .answer.in { animation: rise 0.3s ease both; }
@@ -280,6 +284,7 @@ button.row:hover { background: var(--hover); }
 .menu { position: absolute; right: 12px; top: 48px; z-index: 5; width: 236px; padding: 6px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 14px 40px rgb(0 0 0 / 0.24); animation: rise 0.15s ease both; }
 .menu a, .menu > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 10px; border: 0; border-radius: 10px; background: none; text-align: left; text-decoration: none; }
 .menu a:hover, .menu > button:hover { background: var(--hover); }
+.menu-note { margin: 4px 10px 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.4; color: var(--muted); }
 .menu a svg, .menu > button svg { color: var(--muted); }
 .sheet { width: 100%; max-width: 100%; max-height: calc(100% - 56px); margin: auto 0 0; padding: 0; border: 0; border-radius: 20px 20px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 -10px 40px rgb(0 0 0 / 0.25); }
 .sheet[open] { display: flex; flex-direction: column; animation: up 0.24s cubic-bezier(0.2, 0.9, 0.3, 1); }
@@ -318,6 +323,10 @@ button.row:hover { background: var(--hover); }
 .sheet-body .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 2px 6px 0; }
 .acts > * { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 58px; padding: 8px 4px; border: 0; border-radius: 13px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); text-decoration: none; font-size: 12.5px; font-weight: 550; }
 .acts > *:hover { background: var(--hover); }
+.acts + .btn { margin: 8px 6px 0; width: auto; justify-self: stretch; }
+.share { display: grid; gap: 12px; }
+.share-what { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.share-steps { display: grid; gap: 6px; margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.45; }
 .about { display: grid; gap: 8px; padding: 0 8px 8px; }
 .about .figures { margin-top: 0; }
 .about .byline { margin-top: 2px; }
@@ -331,4 +340,5 @@ button.row:hover { background: var(--hover); }
 .snack button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: rgb(255 255 255 / 0.14); color: #fff; font-weight: 600; font-size: 13px; }
 .snack button:hover { background: rgb(255 255 255 / 0.24); }
 
-.foot { flex: none; display: flex; justify-content: space-between; gap: 8px; padding: 6px 14px 8px; border-top: 1px solid var(--line); font-size: 10.5px; letter-spacing: -0.01em; color: var(--muted); white-space: nowrap; }
+.whose { display: grid; justify-items: start; }
+.foot { flex: none; display: flex; justify-content: space-between; align-items: end; gap: 8px; padding: 6px 14px 8px; border-top: 1px solid var(--line); font-size: 10.5px; letter-spacing: -0.01em; color: var(--muted); white-space: nowrap; }

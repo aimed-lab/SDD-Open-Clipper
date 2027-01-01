@@ -1,6 +1,9 @@
 # SDD Open Clipper
 
-A browser extension for biomedical research, for Chrome, Edge and other Chromium browsers. Look up a gene,
+**Open source, created by Dr. Jake Chen.**
+
+A browser extension for biomedical research, for Chrome, Edge and other Chromium browsers. Search the data of the NIH
+Common Fund Data Ecosystem (CFDE). Look up a gene,
 protein, drug, disease, variant, assay, paper or trial without leaving the page you're on, save what you find, and
 take it with you to Zotero, EndNote or a spreadsheet.
 
@@ -10,12 +13,14 @@ No account. No server. No tracking. What you save stays in your browser.
 
 **Look up.** Type a word, or highlight one on a page and press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>.
 Your browser asks the public databases itself and shows one answer: what it is, what it acts on, its papers,
-trials, assays and data sets, each with a link to its source. Any of its names will do: `HER2` finds ERBB2, and
+trials, assays and data sets, each with a link to its source. What the Common Fund programs have comes
+first: files, biosamples, projects and gene sets, and the page each is on. Any of its names will do: `HER2` finds ERBB2, and
 `Gleevec` finds imatinib. Nothing is made up by an AI, and nothing is sent
 while you type.
 
 | It asks | For |
 | --- | --- |
+| [CFDE Workbench](https://cfde.cloud/) | data of the NIH Common Fund programs: files, biosamples, projects, gene sets |
 | [NCBI](https://www.ncbi.nlm.nih.gov/) | genes, diseases, papers in PubMed, variants, data sets in GEO, assays in PubChem |
 | [UniProt](https://www.uniprot.org/) | proteins |
 | [ChEMBL](https://www.ebi.ac.uk/chembl/) | drugs, and what they act on |
@@ -25,6 +30,10 @@ while you type.
 patents, grants, data sets, compounds, targets, experts, vendors, skills for AI agents and more) and about 90
 identifiers, from DOI and PMID to UniProt, ChEMBL and ORCID. So the same paper from PubMed and from its journal
 is one item, and it goes in the right folder by itself.
+
+**Events.** A workshop, webinar or meeting is saved with its dates and place. **Share to the CFDE channel** copies its link and
+opens the [CFDE channel on SDD Public](https://public.smartdrugdiscovery.org/c/cfde), where you sign in, with your ORCID iD if
+you like, and add it yourself. The Clipper posts nothing.
 
 **Export.** Your whole library as RIS (Zotero, EndNote, Mendeley), CSV (Excel, Google Sheets) or JSON
 (everything, with your folders). The JSON file can be read back in, in another browser or after a new install, and
@@ -53,8 +62,9 @@ the official one, so [docs/HELP.md](docs/HELP.md) has the same answers for this 
 ## What it can see
 
 It reads a page only when you press its button, its shortcut or its right-click menu. This isn't only a
-promise: the extension has no permission to read any site by itself, and the browser won't let it ask anyone
-but those four databases. Both are in [`src/manifest.json`](src/manifest.json). Pictures it shows come from the
+promise: the browser won't let the extension ask anyone but those five databases, and the only site it has a
+permission for is one of them, `cfde.cloud`, which doesn't answer an extension without it. The browser words that permission as
+"Read and change your data on cfde.cloud"; the Clipper uses it for the answers alone. Both are in [`src/manifest.json`](src/manifest.json). Pictures it shows come from the
 sites they are on. [PRIVACY.md](PRIVACY.md) says the rest.
 
 Please don't look up anything that identifies a patient: your words go to public databases.
@@ -78,7 +88,7 @@ sell. In what you pass on, keep the copyright lines, the license and the credit 
 the files you changed that you changed them.
 
 This page and the texts in [`docs/`](docs) are under [Creative Commons Attribution 4.0](docs/LICENSE) (CC BY 4.0): use them
-as you like, with credit to "SDD Open Clipper, Medeolinx, LLC" and a link to this repository. Code shown in them is
+as you like, with credit to "SDD Open Clipper, by Dr. Jake Chen, Smart Drug Discovery Network" and a link to this repository. Code shown in them is
 under the Apache License too.
 
 If it helped a study, please cite it: [CITATION.cff](CITATION.cff), or "Cite this repository" on GitHub.
@@ -89,7 +99,9 @@ changed, first change its name, description and icons (`src/manifest.json`, `src
 `src/lib/about.js` says, above all the name and address NCBI is given.
 
 The answers belong to the databases they come from, under their own terms. None of their data is in this
-repository.
+repository. SDD Open Clipper isn't made or endorsed by the NIH, the CFDE or any of those databases.
 
-© 2026 Medeolinx, LLC, operator of the [Smart Drug Discovery Network](https://www.smartdrugdiscovery.org).
+The copyright in the code is held by Medeolinx, LLC ([NOTICE](NOTICE)).
+
+© 2026 [Smart Drug Discovery Network](https://www.smartdrugdiscovery.org). Created by Dr. Jake Chen.
 Questions: smartdrugdiscovery@gmail.com
