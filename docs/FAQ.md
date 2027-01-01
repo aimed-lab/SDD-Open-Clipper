@@ -35,7 +35,8 @@ No. You [load it from a folder](USER_GUIDE.md#install-it). What the stores have 
 ### How is it different from the SDD Clipper?
 
 The [SDD Clipper](https://clipper.smartdrugdiscovery.org/) is the official one, by the same people. It signs in to an SDD account and syncs
-your library between computers. This one has no account, keeps everything in your browser, and its source is open. They don't share a library. If
+your library between computers. This one keeps everything in your browser, and its source is open. If you sign in with ORCID, it also puts a copy in your SDD Library, one
+way. Each has its own library in the browser. What you save with both can be in your SDD Library twice. If
 you have both, only one can have each keyboard shortcut, and you choose which in the browser's shortcut settings.
 
 ### Who makes it?
@@ -64,12 +65,12 @@ Yes. Everything you save stays in that browser, and it's there when you open the
 | Remove the Clipper from the browser | **is deleted** |
 | Delete your browser profile, or lose the computer | **is lost** |
 
-There is no other copy, and nobody can get it back for you. Export **Everything, to keep** now and then, and always before you update or
+Unless you signed in, there is no other copy, and nobody can get it back for you. Export **Everything, to keep** now and then, and always before you update or
 remove the Clipper.
 
 ### Can I see them on another computer?
 
-Not by themselves. Export the library on one and [read the file in on the other](USER_GUIDE.md#take-your-library-with-you). Signing in to
+If you signed in with ORCID, you can see the copy in your SDD Library on the web. To have them in the Clipper there, export the library on one and [read the file in on the other](USER_GUIDE.md#take-your-library-with-you). Signing in to
 Chrome or Edge doesn't carry it over.
 
 ### Why is my library empty? I saved things yesterday.
@@ -93,24 +94,59 @@ None that the Clipper sets on how much you save. It reads back files of up to 30
 
 ## Accounts and ORCID
 
-### Is there an account?
+### Do I need an account?
 
-No. This version has no sign-in, and you don't need one for anything it does.
+No. Everything works without one, and what you save stays in your browser. Signing in with ORCID adds one thing: a copy in your
+SDD Library, which you can open on the web from any computer. It is only in the version SDD releases, not in one you build from the source.
 
-### Do I get an SDD account by using it?
+### If I sign in with ORCID, do I get an SDD account?
 
-No. Installing or using it makes no account anywhere, and the Smart Drug Discovery (SDD) Network doesn't learn that you use it.
+Yes, and you confirm it once. ORCID doesn't give SDD your email address, so the first time you:
 
-### Then why does it mention ORCID?
+1. press **Sign in with ORCID** and sign in on ORCID's page
+2. type your email address on SDD's page
+3. open the link SDD sends you, and accept SDD's terms
 
-For one thing only. When you [share an event](USER_GUIDE.md#share-an-event-with-the-cfde-community), you post it yourself on SDD Public, a
-website. You sign in there, and your ORCID iD is one way to. The Clipper isn't told.
+Opened the link in the same browser, and the tab says "This site can't be reached"? The account is ready. Go back to the sign-in window. Opened it
+on your phone or in another browser? Go back to the sign-in window and press **Click here** there. After the first time, ORCID signs
+you straight in.
+
+Your ORCID account and your SDD account stay two accounts.
+
+### I already have an SDD account. Do I get a second one?
+
+No, if you type the same email address. SDD asks you to show that the account is yours, and links your ORCID iD to it.
+
+### What is copied when I sign in?
+
+**Everything you have already saved in that browser**, and then each new item about a minute after you save it. If you share the browser, that
+includes what others saved in it. What you look up is not copied.
+
+### Does it bring my library to a second computer?
+
+Not into the Clipper there. The copy goes one way, from the Clipper to your SDD Library. On the second computer, open your SDD Library
+on the web to see it. To have your library in the Clipper there too, export it and
+[read the file in](USER_GUIDE.md#take-your-library-with-you). If you are signed in there as well, your SDD Library then gets the same things twice.
+
+### If I change or remove something, does the copy change?
+
+No. Moving, changing or removing something in the Clipper doesn't reach a copy that was already made. Change or delete it in your SDD Library.
+
+### What happens when I sign out, or remove the Clipper?
+
+Signing out stops the copying. Your items stay in this browser, and the copies stay in your SDD Library. Removing the Clipper deletes what is in this browser,
+but not the copies. Sign out first, to end the sign-in at SDD too.
+
+### Whose privacy policy applies?
+
+Three, each for its own part. [The Clipper's](../PRIVACY.md) covers the extension. The SDD Network's
+[Privacy Policy](https://www.smartdrugdiscovery.org/privacy) covers your SDD account and the copies in it. ORCID's covers your sign-in there.
 
 ### Does it add anything to my ORCID record?
 
-No, it never writes to one. An ORCID record is a public list of a researcher's own work, such as their papers, data sets and
-clinical studies ([what it can hold](https://info.orcid.org/faq/what-work-types-does-orcid-support)). Your library is different: a gene, an
-event or someone else's paper is at home in it.
+No. ORCID only says who you are. An ORCID record is a public list of a researcher's own work, such as their papers, data sets and clinical studies
+([what it can hold](https://info.orcid.org/faq/what-work-types-does-orcid-support)). Your library is different: a gene, an event or someone else's paper
+is at home in it.
 
 ## Privacy
 
@@ -118,18 +154,20 @@ event or someone else's paper is at home in it.
 
 ### Does the SDD Network's privacy policy apply?
 
-Not to what the Clipper does: it has [its own](../PRIVACY.md). The websites it links to have theirs. That matters when you
+Not to what the Clipper does in your browser: it has [its own](../PRIVACY.md). If you sign in, the SDD Network's covers your SDD account and
+what is copied to it. The websites it links to have theirs. That matters when you
 share an event, because what you post on SDD Public is under SDD Public's policy.
 
 ### What does SDD get from me?
 
-From the Clipper, nothing: not what you look up, not what you save, not that you use it. If you open an SDD website from it,
+If you don't sign in, nothing from the Clipper: not what you look up, not what you save, not that you use it. If you do, a copy of
+[what you save](#what-is-copied-when-i-sign-in), and still not what you look up. If you open an SDD website from it,
 such as its help page or the CFDE channel, that site sees your visit as any website does.
 
 ### Does anything else leave my browser?
 
-Only requests for pictures. A cover picture or a site's icon is loaded from the site it's on, as your browser loads any picture, and that site
-isn't told which page or extension asked. Your library leaves only when you export it.
+If you sign in, the copy for your SDD Library. Otherwise only requests for pictures. A cover picture or a site's icon is loaded from the site it's on, as your browser loads any picture, and that site
+isn't told which page or extension asked. Your library leaves only when you export it or sign in.
 
 ### Who sees what I look up?
 
@@ -148,7 +186,8 @@ No. It reads a page only when you press its button, its shortcut or its right-cl
 ### Why does the browser say it can "read and change" data on cfde.cloud?
 
 The CFDE Workbench answers an extension only when it has that permission, and those are the browser's words for it. The Clipper uses it to get
-answers to your look-ups. It changes nothing there, and it has such a permission for no other site. You may not see the message when you load the Clipper from a
+answers to your look-ups. It changes nothing there. The version SDD releases has the same permission for SDD's sign-in and SDD Console, to
+copy your library if you sign in, and for no other site. You may not see the message when you load the Clipper from a
 folder.
 
 ### Does it work in Incognito or InPrivate windows?
