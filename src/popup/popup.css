@@ -186,6 +186,8 @@ button.row:hover { background: var(--hover); }
 .pair { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .tip { display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 12px; border-radius: 14px; background: var(--warn-soft); color: var(--warn); font-size: 13px; line-height: 1.4; }
 .tip p { flex: 1; }
+.account { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 13px; line-height: 1.4; }
+.account .pair { align-items: center; }
 
 /* --- Look up --- */
 #look-body { display: grid; gap: 14px; }

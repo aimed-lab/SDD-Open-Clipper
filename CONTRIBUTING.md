@@ -40,7 +40,7 @@ These are what people rely on. A change that breaks one won't be taken in.
 ## Where changes go
 
 This repository is the home of SDD Open Clipper: changes are made here. SDD also has an official SDD Clipper, which can
-sign in to an SDD account and sync with it. That part isn't here and isn't needed here, and changes that add it won't be
-taken in. The official one may use what is accepted here, under the same license.
+sign in to an SDD account and sync with it. This one has no account: `ACCOUNT` in `src/lib/about.js` is `null`, and a test
+keeps it so. [docs/ACCOUNT.md](docs/ACCOUNT.md) is about builds that have one. The official one may use what is accepted here, under the same license.
 
 Start a new file with the two `SPDX` lines the others have, with your own name in the first if you wrote it.
