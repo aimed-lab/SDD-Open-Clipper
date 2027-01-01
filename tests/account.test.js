@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A build that has an account: what it asks, what it sends, and that nothing is lost or sent twice.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { withAccount } from "../scripts/account.mjs";
+import { readFileSync } from "node:fs";
+import { aboutWith, accountFrom, withAccount } from "../scripts/account.mjs";
 
 const ACCOUNT = { name: "your library", signIn: "Sign in with ORCID", issuer: "https://id.example.org/realms/x", clientId: "clipper", idp: "orcid", scope: "openid offline_access", api: "https://api.example.org", app: "clipper", open: "https://api.example.org/library" };
 vi.mock("../src/lib/about.js", async (real) => ({ ...(await real()), ACCOUNT }));
@@ -104,5 +105,24 @@ describe("an account", () => {
   it("adds its permission and its two addresses to the manifest, and nothing else", () => {
     const m = { permissions: ["storage"], host_permissions: ["https://a.example.org/*"], content_security_policy: { extension_pages: "script-src 'self'; connect-src 'self' https://a.example.org" } };
     expect(withAccount(m, ACCOUNT)).toEqual({ permissions: ["storage", "identity"], host_permissions: ["https://a.example.org/*", "https://api.example.org/*", "https://id.example.org/*"], content_security_policy: { extension_pages: "script-src 'self'; connect-src 'self' https://api.example.org https://id.example.org https://a.example.org" } });
+  });
+});
+
+describe("the released version", () => {
+  it("is built only with a whole account, at https addresses", () => {
+    expect(accountFrom(JSON.stringify({ ...ACCOUNT, note: "x" }))).toEqual(ACCOUNT);
+    expect(() => accountFrom(JSON.stringify({ ...ACCOUNT, clientId: "", idp: undefined }))).toThrow("clientId, idp");
+    expect(() => accountFrom(JSON.stringify({ ...ACCOUNT, api: "http://api.example.org" }))).toThrow("https");
+  });
+
+  it("has the account in place of none", () => {
+    const made = aboutWith(readFileSync("src/lib/about.js", "utf8"), ACCOUNT);
+    expect(made).toContain('"clientId": "clipper"');
+    expect(made).not.toContain("ACCOUNT = null");
+    expect(() => aboutWith(made, ACCOUNT)).toThrow();
+  });
+
+  it("asks for agreement once more", async () => {
+    expect((await import("../src/lib/consent.js")).TERMS).toBe(3);
   });
 });

@@ -1,0 +1,11 @@
+{
+  "name": "your SDD Library",
+  "signIn": "Sign in with ORCID",
+  "issuer": "https://auth.smartdrugdiscovery.org/realms/sdd",
+  "clientId": "",
+  "idp": "",
+  "scope": "openid profile offline_access",
+  "api": "https://console.smartdrugdiscovery.org",
+  "app": "",
+  "open": "https://console.smartdrugdiscovery.org/library"
+}

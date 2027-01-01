@@ -9,7 +9,7 @@ are the same questions, answered for this one.
 | On the shared page | In SDD Open Clipper |
 | --- | --- |
 | Add to Chrome, Add to Edge | Those install the official one. This one is built from its source: [Install](../README.md#install). |
-| An SDD account, and your library on other computers | There is no account. Export the library as JSON and read it back in on the other computer. |
+| An SDD account, and your library on other computers | A build from this source has no account. The version SDD releases can copy your library to your SDD account when you sign in with ORCID, one way. For another computer, export the library as JSON and read it back in on the other computer. |
 | SDD Library, and clips that say Waiting | Everything is in your browser at once, so nothing waits. |
 | The small SDD icon, links to SDD Connect, the list of SDD apps | Not in this one. |
 | `sdd` and Space in the address bar | `clip` and Space. |

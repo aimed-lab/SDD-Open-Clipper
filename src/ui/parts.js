@@ -30,7 +30,9 @@ export const tile = (hue, name, size = 20) => paint(h("span", { class: "tile", "
 export const typeTile = (/** @type {string} */ kind, size = 20) => tile(lookOf(kind), lookOf(kind).icon, size);
 
 /** What's new for whoever agreed to an earlier version. */
-export const NEWS = { title: "It now searches CFDE too", text: "What you look up also goes from your browser to the CFDE Workbench, the search site of the NIH Common Fund programs. Everything it does is below." };
+export const NEWS = ACCOUNT
+  ? { title: "You can now sign in with ORCID", text: `If you do, what you have saved is copied to ${ACCOUNT.name}. What you look up also goes from your browser to the CFDE Workbench. Everything it does is below.` }
+  : { title: "It now searches CFDE too", text: "What you look up also goes from your browser to the CFDE Workbench, the search site of the NIH Common Fund programs. Everything it does is below." };
 
 /**
  * What the Clipper reads, keeps and sends, said before it does any of it, with the button that agrees.
@@ -46,7 +48,7 @@ export function agreement(links, onAgree, again = false) {
     again && h("p", { class: "agree-new", text: NEWS.text }),
     h("ul", {}, [
       line("paper", "It reads a page only when you ask.", "The page’s address, title, people, dates, abstract, picture and figures, any skills for AI agents on it, and any words you highlight."),
-      line("library", "It keeps what you clip in this browser.", ACCOUNT ? `If you sign in, a copy goes to ${ACCOUNT.name}. Without that, it stays here.` : "There’s no account and no server. Export your library to a file whenever you like."),
+      line("library", "It keeps what you clip in this browser.", ACCOUNT ? `If you sign in, what you have saved and what you save next is also copied to ${ACCOUNT.name}. Without that, it stays here.` : "There’s no account and no server. Export your library to a file whenever you like."),
       line("search", "It asks public databases what you look up.", "Your browser asks the CFDE Workbench, NCBI, UniProt, ChEMBL and ClinicalTrials.gov directly. Nobody else sees it. Your browser may say that the Clipper can read cfde.cloud: that is for these answers."),
       line("check", "It sends nothing else.", "No browsing history, tracking, ads or selling."),
     ]),

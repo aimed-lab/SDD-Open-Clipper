@@ -3,13 +3,13 @@
 // Builds the extension:
 //   dist/unpacked/                   load this in chrome://extensions (Developer mode, then Load unpacked)
 //   dist/sdd-open-clipper-<v>.zip    the same files, packed
+// With --release, the version SDD releases: the same, with the account in account.json (docs/ACCOUNT.md).
 // No bundler: the files run as they are (ES modules), so what's packed is the source.
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
-import { ACCOUNT } from "../src/lib/about.js";
-import { withAccount } from "./account.mjs";
+import { accountFrom, aboutWith, withAccount } from "./account.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const src = join(root, "src");
@@ -20,8 +20,14 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 cpSync(src, join(dist, "unpacked"), { recursive: true });
 // A build with an account needs a permission and two addresses more; without one this changes nothing.
-const manifestText = ACCOUNT ? JSON.stringify(withAccount(manifest, ACCOUNT), null, 2) : readFileSync(join(src, "manifest.json"), "utf8");
-writeFileSync(join(dist, "unpacked", "manifest.json"), manifestText);
+const ACCOUNT = process.argv.includes("--release") ? accountFrom(readFileSync(join(root, "account.json"), "utf8")) : null;
+/** @type {Map<string, string>} */
+const changed = new Map();
+if (ACCOUNT) {
+  changed.set("manifest.json", JSON.stringify(withAccount(manifest, ACCOUNT), null, 2));
+  changed.set("lib/about.js", aboutWith(readFileSync(join(src, "lib/about.js"), "utf8"), ACCOUNT));
+}
+for (const [name, text] of changed) writeFileSync(join(dist, "unpacked", name), text);
 // The license asks that whoever gets the extension gets these two as well.
 const LEGAL = ["LICENSE", "NOTICE"];
 for (const f of LEGAL) cpSync(join(root, f), join(dist, "unpacked", f));
@@ -35,9 +41,12 @@ const files = [];
   }
 })(src);
 
-const entries = [...files.map((p) => ({ name: relative(src, p).split(sep).join("/"), data: p === join(src, "manifest.json") ? Buffer.from(manifestText) : readFileSync(p) })), ...LEGAL.map((name) => ({ name, data: readFileSync(join(root, name)) }))];
+const entries = [...files.map((p) => {
+  const name = relative(src, p).split(sep).join("/");
+  return { name, data: changed.has(name) ? Buffer.from(changed.get(name)) : readFileSync(p) };
+}), ...LEGAL.map((name) => ({ name, data: readFileSync(join(root, name)) }))];
 
-const zipPath = join(dist, `sdd-open-clipper-${manifest.version}.zip`);
+const zipPath = join(dist, `sdd-open-clipper-${manifest.version}${ACCOUNT ? "-release" : ""}.zip`);
 writeFileSync(zipPath, zip(entries));
 const sha = createHash("sha256").update(readFileSync(zipPath)).digest("hex");
 console.log("dist/unpacked");

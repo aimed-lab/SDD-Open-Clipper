@@ -17,6 +17,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "build": "node scripts/build.mjs",
+    "release": "node scripts/build.mjs --release",
     "check": "npm run typecheck && npm test && npm run build",
     "try": "node scripts/try.mjs"
   },
