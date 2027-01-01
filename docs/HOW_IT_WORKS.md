@@ -41,7 +41,7 @@ them in order and know which ones arrived.
 
 ## Looking up
 
-`lib/lookup.js` first works out what was typed: an identifier, a variant such as `BRAF V600E`, a gene, or words.
+`lib/lookup.js` first works out what was typed: an identifier (a variant's is its rs number), a link that holds one, or words.
 Then it asks the databases that can answer, and gives each part of the answer to the popup as it comes. The
 addresses are in `SOURCES`, and the manifest's `connect-src` holds the same list, so the browser refuses any
 other. A test compares the two.
