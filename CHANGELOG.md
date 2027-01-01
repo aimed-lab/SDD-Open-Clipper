@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 1.0.0
 
 * Look up searches the CFDE Workbench first: what the NIH Common Fund programs have on a gene, a disease, a drug or a topic. This needs a permission for cfde.cloud, and everyone is asked to agree again.
 * Events are saved with their dates and place, also from Zoom, Cvent, Teams and organizations' own pages, and can be shared to the CFDE channel on SDD Public.
