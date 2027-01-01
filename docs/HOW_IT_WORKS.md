@@ -54,6 +54,9 @@ use it, and counts what they write before it in brackets: "chronic kidney diseas
 Those words are then looked up, and that answer comes first and says why. PubMed only says what people mean by it:
 what it is still comes from the database for that kind of thing.
 
+A gene's own symbol, such as `CAD`, gives the gene first. When most of those papers mean a disease by it, here coronary
+artery disease, the disease joins it a few seconds later.
+
 ChEMBL is asked in two ways. The search index behind its own website answers in about a second, but isn't documented
 and may change. Its documented service can take half a minute or give up. So the index is asked first, and the
 service when the index fails. When neither answers, the popup says so.

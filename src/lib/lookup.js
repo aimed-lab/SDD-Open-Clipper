@@ -642,6 +642,8 @@ export function longForm(short, before) {
   return long.length > short.length + 1 && !/[()[\];:]/.test(long) ? long : "";
 }
 
+const capitals = (/** @type {string} */ s) => (s.match(/[A-Z]/g) ?? []).length;
+
 /** How many papers are read for it, and how many have to agree. */
 const READ = 60;
 const AGREE = 3;
@@ -655,7 +657,7 @@ async function spelledOut(on, q) {
   const { ids } = await on.search("pubmed", `"${q}"[tiab] AND hasabstract`, READ);
   if (!ids.length) return [];
   const papers = (await (await on.ncbi("efetch", { db: "pubmed", id: ids.join(","), rettype: "abstract", retmode: "text" })).text()).split(/\n\n\n(?=\d+\. )/);
-  /** @type {Map<string, { n: number, as: Map<string, number> }>} */
+  /** @type {Map<string, { n: number, as: Map<string, { n: number, text: string }> }>} */
   const said = new Map();
   for (const paper of papers) {
     const text = paper.replace(/\s+/g, " ");
@@ -663,12 +665,14 @@ async function spelledOut(on, q) {
     for (const m of text.matchAll(/\(([\w-]{2,10})[),;]/g)) {
       if (plain(m[1]) !== plain(q) && plain(m[1]) !== `${plain(q)}s`) continue;
       const long = longForm(q, text.slice(Math.max(0, m.index - 150), m.index));
-      if (long) own.set(sameName(long), long.toLowerCase());
+      if (long) own.set(sameName(long), long);
     }
     for (const [key, long] of own) {
       const x = said.get(key) ?? { n: 0, as: new Map() };
       x.n++;
-      x.as.set(long, (x.as.get(long) ?? 0) + 1);
+      const as = x.as.get(long.toLowerCase()) ?? { n: 0, text: long };
+      // "Coronary" only begins a sentence, and "Duchenne" is a name: the writing with the fewest capitals tells which.
+      x.as.set(long.toLowerCase(), { n: as.n + 1, text: capitals(long) < capitals(as.text) ? long : as.text });
       said.set(key, x);
     }
   }
@@ -676,7 +680,7 @@ async function spelledOut(on, q) {
     .filter((x) => x.n >= AGREE)
     .sort((a, b) => b.n - a.n)
     .slice(0, 3)
-    .map((x) => [...x.as].sort((a, b) => b[1] - a[1])[0][0]);
+    .map((x) => [...x.as.values()].sort((a, b) => b.n - a.n)[0].text);
 }
 
 // ---------------------------------------------------------------------------
@@ -1017,6 +1021,14 @@ export async function lookUp(asked, { on, species = "human", tell }) {
     }
     return null;
   };
+  /** "CAD" is a gene's own symbol, and coronary artery disease to most people: the disease that papers mostly mean by a symbol. */
+  const beside = few && isShort(q) ? genes.catch(() => null).then((g) => (g?.gene.how === 0 ? illness(g.gene) : null)) : Promise.resolve(null);
+  const illness = async (/** @type {{ full: string, others: string[] }} */ gene) => {
+    const [long] = await spelledOut(on, q);
+    if (!long || [gene.full, ...gene.others].some((x) => sameName(x) === sameName(long))) return null;
+    const ill = await diseaseCalled(on, long);
+    return ill ? { ...diseaseFinding(ill, q), alias: `“${q}” is also short for ${long}.` } : null;
+  };
   /** What it's also called, for the databases that don't know. Only NCBI is waited for, never a slower database. */
   const called = Promise.allSettled([genes, diseases]).then(([g, d]) => {
     const ill = d.status === "fulfilled" ? d.value : null;
@@ -1067,6 +1079,13 @@ export async function lookUp(asked, { on, species = "human", tell }) {
             items = [{ ...proteinFinding(p), ...([p.gene, p.name].some((n) => plain(n) === plain(q)) ? {} : { alias }), ...(also.length ? { also } : {}) }];
             acting = actingOn({ symbol: p.gene || p.name, accession: p.accession });
           }
+        }
+        if (hit?.gene.how === 0 && items.length) {
+          // The gene isn't held back while papers are read.
+          const wait = setTimeout(() => tell({ key: "best", state: "done", items, total: items.length }), 0);
+          const too = await beside.catch(() => void silent.add(SOURCES.ncbi.name));
+          clearTimeout(wait);
+          if (too) items = [items[0], too, ...items.slice(1)];
         }
         // Nothing found is an answer only when everyone answered.
         if (!items.length && g.status === "rejected" && d.status === "rejected" && i.status === "rejected") throw g.reason;
