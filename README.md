@@ -12,8 +12,8 @@ Version 1.0.1 has no account, no server and no tracking. What you save stays in 
 [![Get it for Google Chrome](assets/get-chrome.svg)](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
 [![Get it for Microsoft Edge](assets/get-edge.svg)](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
 
-The buttons open the browsers' stores. There it still has its earlier name, SDD Clipper, and an earlier version: 0.5.2 for Chrome and
-0.5.1 for Edge. That version has an optional SDD account and [its own privacy notice](https://clipper.smartdrugdiscovery.org/privacy).
+The buttons open the browsers' stores. Chrome's has version 1.0.1. Edge's still has an earlier version, 0.5.1, under the earlier name, SDD
+Clipper. The version in the stores has an optional SDD account and [its own privacy notice](https://clipper.smartdrugdiscovery.org/privacy).
 This page is about the open build, version 1.0.1, which you [load from a folder](docs/USER_GUIDE.md#install-it).
 
 © 2026 [Smart Drug Discovery Network](https://www.smartdrugdiscovery.org). The code here: [Apache License 2.0](LICENSE), with the credit in
@@ -51,8 +51,9 @@ nothing is saved twice.
 
 ## Install
 
-The stores have an earlier version, under its earlier name: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
-[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
+From a store, with an optional SDD account: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
+[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
+(still version 0.5.1).
 
 For the open build, version 1.0.1, take the zip, with the steps for [Google Chrome](docs/USER_GUIDE.md#install-it-in-google-chrome) or
 [Microsoft Edge](docs/USER_GUIDE.md#install-it-in-microsoft-edge).

@@ -30,9 +30,9 @@ Chrome, Edge and other Chromium browsers, version 116 or later, on a computer. I
 
 ### Is it in the Chrome or Edge store?
 
-An earlier version is, still named SDD Clipper: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
-[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke).
-The open build, version 1.0.1, is one that you [load from a folder](USER_GUIDE.md#install-it).
+Yes, in a version with an optional SDD account: [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd),
+[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
+(still version 0.5.1, named SDD Clipper). The open build, version 1.0.1, is one that you [load from a folder](USER_GUIDE.md#install-it).
 
 ### How does the open build differ from the one in the stores?
 
@@ -54,7 +54,7 @@ the version number. What it can do depends on that number, and on where it came 
 | Sign in to an SDD account, to have your library on other computers | yes | yes | no |
 | Gets new versions | by itself | by itself | [when you load them](USER_GUIDE.md#update-it) |
 
-On January 2, 2027, Chrome's store had 0.5.2 and was reviewing 1.0.1. Edge's had 0.5.1, and gets 1.0.1 after Chrome. If yours came from
+Since January 2, 2027, Chrome's store has 1.0.1. Edge's still has 0.5.1, and gets 1.0.1 next. If yours came from
 a store, you don't have to do anything: the browser updates it after the store approves the new version.
 
 ### Who makes it?
