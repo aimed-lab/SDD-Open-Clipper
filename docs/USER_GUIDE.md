@@ -18,7 +18,8 @@ You need Chrome, Edge or another Chromium browser, version 116 or later, on a co
 
 This guide is about the open build, version 1.0.1, which you load from a folder. The [Chrome Web Store](https://chromewebstore.google.com/detail/jnmekldebipfihephlppbohmpjdgpmcd)
 and [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sdd-clipper/hfcchhcddaoakhkgdnkeiimfknpddkke)
-have an earlier version, still named SDD Clipper.
+have an earlier version, still named SDD Clipper. The FAQ says [what each version can do](FAQ.md#which-version-do-i-have), and how to see
+which one you have.
 
 ### Install it in Google Chrome
 
