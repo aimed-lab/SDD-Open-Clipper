@@ -3,7 +3,7 @@
 Short answers about SDD Open Clipper 1.0.1, the version in this repository. For steps and pictures, see the [user guide](USER_GUIDE.md).
 
 * [About it](#about-it): cost, browsers, who makes it, the other Clipper
-* [Where your things are](#where-your-things-are): finding them again, other computers, backups
+* [Where your things are](#where-your-things-are): finding them again, other computers, backups, limits and storage
 * [Accounts and ORCID](#accounts-and-orcid)
 * [Privacy](#privacy)
 * [Looking things up](#looking-things-up)
@@ -39,6 +39,23 @@ The open build, version 1.0.1, is one that you [load from a folder](USER_GUIDE.m
 The one in the stores lets you sign in to an SDD account, which syncs your library between computers. The open build has no
 account and keeps everything in your browser. They don't share a library. If you have both, only one can have each keyboard shortcut, and
 you choose which in the browser's shortcut settings.
+
+### Which version do I have?
+
+Type `chrome://extensions` or `edge://extensions` in the address bar, press <kbd>Enter</kbd>, and choose **Details** on the Clipper. It shows
+the version number. What it can do depends on that number, and on where it came from:
+
+| | From a store, 0.5.1 or 0.5.2 | From a store, 1.0.1 | The open build, 1.0.1 |
+| --- | --- | --- | --- |
+| Look up, and save without an account | yes | yes | yes |
+| Search the CFDE Workbench | no | yes, once you turn it on | yes |
+| Save an event with its dates, and share it to the CFDE channel | no | yes | yes |
+| Export your library, and read it back in | no | yes | yes |
+| Sign in to an SDD account, to have your library on other computers | yes | yes | no |
+| Gets new versions | by itself | by itself | [when you load them](USER_GUIDE.md#update-it) |
+
+On January 2, 2027, Chrome's store had 0.5.2 and was reviewing 1.0.1. Edge's had 0.5.1, and gets 1.0.1 after Chrome. If yours came from
+a store, you don't have to do anything: the browser updates it after the store approves the new version.
 
 ### Who makes it?
 
@@ -91,7 +108,29 @@ holds everything you saved, with your notes, so look through it first.
 
 ### Is there a limit?
 
-None that the Clipper sets on how much you save. It reads back files of up to 30 MB. A note has at most 100 characters.
+In the open build, none that the Clipper sets on how much you save. It reads back files of up to 30 MB. A note has at most 100 characters.
+
+With the version from a store and an SDD account, your library is also kept on SDD's servers. These limits are the same for everyone there:
+
+| What | Limit |
+| --- | --- |
+| Items | 50,000 |
+| Folders and collections, together | 2,000 |
+| Details kept with one item | 16 KB |
+
+### How much storage do I get?
+
+It depends on whether you have an SDD account, which only the version from a store can sign in to:
+
+| You | SDD storage for files |
+| --- | --- |
+| Use the open build, or don't sign in | none: what you save stays in your browser |
+| Sign in with a free SDD account | 5 GB |
+| Have an SDD Pro plan | 100, 250 or 500 GB, depending on the plan |
+
+**What you save with the Clipper doesn't use any of it.** The storage is for files that you upload to SDD, and uploading isn't available
+yet, so **Storage for files** on your SDD Library page shows 0 B used. You don't need a
+plan to save more with the Clipper.
 
 ## Accounts and ORCID
 

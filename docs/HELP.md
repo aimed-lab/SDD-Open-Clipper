@@ -10,6 +10,7 @@ page says what differs, and where this one's own guide is.
 | --- | --- |
 | Add to Chrome, Add to Edge | Those install the earlier version in the stores. For the open build, version 1.0.1, see [Install it](USER_GUIDE.md#install-it). |
 | An SDD account, and your library on other computers | There is no account. Export the library as JSON and read it back in on the other computer. |
+| Storage in an SDD account, and its limits | None of it applies: your library is in your browser. See [How much storage do I get?](FAQ.md#how-much-storage-do-i-get) |
 | SDD Library, and clips that say Waiting | Everything is in your browser at once, so nothing waits. |
 | The small SDD icon, links to SDD Connect, the list of SDD apps | Not in this one. |
 | `sdd` and Space in the address bar | `clip` and Space. |
